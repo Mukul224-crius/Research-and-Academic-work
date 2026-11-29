@@ -132,7 +132,7 @@ s.addNotes("This slide covers where the data came from and how it was prepared. 
 // ---------------------------------------------------------------------
 s = pres.addSlide({ masterName: "CONTENT_LIGHT" });
 s.addText("Methodology Pipeline", { placeholder: "title" });
-s.addImage({ path: path.join(FIG_DIR, "methodology_dashboard_fullHD.png"), x: 0.5, y: 1.3, w: 12.3, h: 5.55 });
+s.addImage({ path: path.join(FIG_DIR, "methodology_dashboard_fullHD.png"), x: 2.94, y: 1.3, w: 7.42, h: 5.8 });
 s.addNotes("Walk through the 8-step pipeline left to right, top to bottom: data acquisition -> grid integration -> 5 field-level indicators (Eq. 1-9) -> standardization (Eq. 12) -> UMAP (Eq. 13) -> K-Means k=6 (Eq. 14) -> two independent validation branches (cluster-internal and spatial) -> six validated signatures as output.");
 
 // ---------------------------------------------------------------------
