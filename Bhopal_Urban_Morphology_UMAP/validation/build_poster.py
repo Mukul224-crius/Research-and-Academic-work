@@ -1,12 +1,12 @@
 """
 Conference poster for IEEE AGERS 2026, Paper #1571358824.
-A0 landscape, journal/graphical-abstract visual style (light background,
-muted colorblind-safe palette) matching methodology_dashboard.py.
-Text sizes are poster-legible (readable from ~1.5-2 m). The methodology
-pipeline figure is embedded directly; the author's own maps/figures/charts
-(Fig. 1-4) are left as clearly labeled blank placeholders for the author
-to paste in afterward. Content drawn only from the manuscript and the
-project's own validation scripts -- nothing fabricated.
+A0 portrait. Structural style (full-width colored section bands, a
+left-to-right equation-driven methodology workflow, a results block with
+statistics followed by a figures strip, and a final conclusion+references
+band) modeled on a reference MDPI/ASEC poster layout the author supplied
+-- for STRUCTURE ONLY. All text, numbers and equations below are drawn
+solely from this paper's own manuscript, supplementary file and the
+project's validation scripts; nothing is copied from the reference poster.
 """
 import textwrap
 import matplotlib.pyplot as plt
@@ -19,6 +19,7 @@ BG = "#FFFFFF"
 INK = "#1B2430"
 MUTED = "#5B6B7C"
 LINE = "#9FB0C2"
+BAND = "#163A52"
 C_DATA = "#2E6E8E"
 C_FEAT = "#3D8C86"
 C_MODEL = "#A6631B"
@@ -37,124 +38,272 @@ ax.set_ylim(0, H)
 ax.axis("off")
 
 MARGIN = 4
-GUTTER = 3.5
-COL_W = (W - 2 * MARGIN - 2 * GUTTER) / 3
-COL_X = [MARGIN, MARGIN + COL_W + GUTTER, MARGIN + 2 * (COL_W + GUTTER)]
+GUTTER = 3.2
+COL_W = (W - 2 * MARGIN - 3 * GUTTER) / 4  # 4-up grid for Results sub-panels / figure strip
+COL3_W = (W - 2 * MARGIN - 2 * GUTTER) / 3  # 3-up grid for Introduction & Aims
 
-# ---------------------------------------------------------------------
-# helpers -- text-wrap width is derived from the figure's actual
-# inch-per-data-unit scale (46.8in / 180 units = 0.26 in/unit =
-# 18.72 pt/unit), so it stays correct at ANY font size used below.
-# ---------------------------------------------------------------------
 FIG_W_IN = 33.1
 PT_PER_UNIT = (FIG_W_IN / W) * 72.0
-CHAR_WIDTH_PER_PT = 0.50  # average (bold-safe) character width, in points, per pt of fontsize
+CHAR_WIDTH_PER_PT = 0.50
 
 def wrap_to_width(text, w, fontsize):
     width_per_char_units = (CHAR_WIDTH_PER_PT * fontsize) / PT_PER_UNIT
     max_chars = max(8, int(w / width_per_char_units))
     return textwrap.wrap(text, width=max_chars)
 
-def heading_box(x, y_top, w, color, title, bullets, title_size=20, body_size=17, bullet_gap=None):
-    """Draws a titled bullet panel with the top at y_top; returns new cursor y (bottom)."""
-    pad = 1.8
-    bullet_gap = bullet_gap or (body_size / PT_PER_UNIT) * 1.32
-    title_gap = (title_size / PT_PER_UNIT) * 1.3
+def band_header(y_top, label, color=BAND, h=4.6, fontsize=19):
+    ax.add_patch(Rectangle((0, y_top - h), W, h, facecolor=color, edgecolor="none", zorder=2))
+    ax.text(W / 2, y_top - h / 2, label, color="white", fontsize=fontsize, weight="bold",
+            ha="center", va="center", family=FONT)
+    return y_top - h
+
+def heading_box(x, y_top, w, color, title, bullets, title_size=18, body_size=14.5, bullet_gap=None, min_h=0):
+    pad = 1.6
+    bullet_gap = bullet_gap or (body_size / PT_PER_UNIT) * 1.3
+    title_gap = (title_size / PT_PER_UNIT) * 1.28
     title_lines = wrap_to_width(title, w - 2 * pad, title_size)
     lines = []
     for b in bullets:
-        wrapped = wrap_to_width(b, w - 2 * pad - 2.2, body_size)
+        wrapped = wrap_to_width(b, w - 2 * pad - 2.0, body_size)
         for i, ln in enumerate(wrapped):
             lines.append(("▪  " if i == 0 else "    ") + ln)
-    h_title = len(title_lines) * title_gap + 0.6
+    h_title = len(title_lines) * title_gap + 0.5
     h_body = len(lines) * bullet_gap
-    h = pad + h_title + 1.0 + h_body + pad
+    h = max(min_h, pad + h_title + 0.9 + h_body + pad)
     y_bottom = y_top - h
-    ax.add_patch(FancyBboxPatch((x, y_bottom), w, h, boxstyle="round,pad=0.4,rounding_size=1.0",
-                                 linewidth=1.6, edgecolor=color, facecolor="white", zorder=3))
+    ax.add_patch(FancyBboxPatch((x, y_bottom), w, h, boxstyle="round,pad=0.35,rounding_size=0.9",
+                                 linewidth=1.5, edgecolor=color, facecolor="white", zorder=3))
     ty = y_top - pad - title_size / PT_PER_UNIT
     for ln in title_lines:
         ax.text(x + pad, ty, ln, color=color, fontsize=title_size, weight="bold", ha="left", va="top", family=FONT)
         ty -= title_gap
-    ty -= 1.0
+    ty -= 0.9
     for ln in lines:
         ax.text(x + pad, ty, ln, color=INK, fontsize=body_size, ha="left", va="top", family=FONT)
         ty -= bullet_gap
     return y_bottom
 
 def placeholder_box(x, y_top, w, h, color, label, sublabel=""):
-    """Blank, clearly labeled box for the author to paste their own figure into."""
     y_bottom = y_top - h
-    ax.add_patch(FancyBboxPatch((x, y_bottom), w, h, boxstyle="round,pad=0.4,rounding_size=1.0",
-                                 linewidth=2.0, edgecolor=color, facecolor=PLACEHOLDER_BG,
+    ax.add_patch(FancyBboxPatch((x, y_bottom), w, h, boxstyle="round,pad=0.35,rounding_size=0.9",
+                                 linewidth=1.8, edgecolor=color, facecolor=PLACEHOLDER_BG,
                                  linestyle=(0, (6, 4)), zorder=3))
     cy = y_bottom + h / 2
-    ax.text(x + w / 2, cy + (1.6 if sublabel else 0), label, color=color, fontsize=16.5, weight="bold",
+    ax.text(x + w / 2, cy + (1.5 if sublabel else 0), label, color=color, fontsize=13.5, weight="bold",
             ha="center", va="center", family=FONT)
     if sublabel:
-        for i, ln in enumerate(wrap_to_width(sublabel, w - 4, 13)):
-            ax.text(x + w / 2, cy - 1.8 - i * 1.7, ln, color=MUTED, fontsize=13, style="italic",
+        for i, ln in enumerate(wrap_to_width(sublabel, w - 3, 10.5)):
+            ax.text(x + w / 2, cy - 1.6 - i * 1.4, ln, color=MUTED, fontsize=10.5, style="italic",
                     ha="center", va="center", family=FONT)
     return y_bottom
 
-def image_box(x, y_top, w, color, img_path, caption, max_h=None):
-    img = mpimg.imread(img_path)
-    ih, iw = img.shape[0], img.shape[1]
-    h = w * (ih / iw)
-    if max_h and h > max_h:
-        h = max_h
-        w_used = h * (iw / ih)
-        x_off = (w - w_used) / 2
-    else:
-        w_used = w
-        x_off = 0
-    y_bottom_img = y_top - h
-    ax.imshow(img, extent=(x + x_off, x + x_off + w_used, y_bottom_img, y_top), zorder=3, aspect="auto")
-    ax.add_patch(Rectangle((x + x_off, y_bottom_img), w_used, h, fill=False, edgecolor=LINE, linewidth=1.2, zorder=4))
-    cap_lines = wrap_to_width(caption, w, 13)
-    ty = y_bottom_img - 1.6
-    for ln in cap_lines:
-        ax.text(x + w / 2, ty, ln, color=MUTED, fontsize=13, style="italic", ha="center", va="top", family=FONT)
-        ty -= 1.9
-    return ty - 0.8
+def mini_table(x, y_top, w, color, title, headers, rows, col_fracs, title_size=16, body_size=11.5):
+    pad = 1.4
+    title_gap = (title_size / PT_PER_UNIT) * 1.3
+    row_gap = (body_size / PT_PER_UNIT) * 1.55
+    h = pad + title_gap + 0.5 + row_gap * (len(rows) + 1) + pad
+    y_bottom = y_top - h
+    ax.add_patch(FancyBboxPatch((x, y_bottom), w, h, boxstyle="round,pad=0.35,rounding_size=0.9",
+                                 linewidth=1.5, edgecolor=color, facecolor="white", zorder=3))
+    ty = y_top - pad - title_size / PT_PER_UNIT
+    for ln in wrap_to_width(title, w - 2 * pad, title_size):
+        ax.text(x + pad, ty, ln, color=color, fontsize=title_size, weight="bold", ha="left", va="top", family=FONT)
+        ty -= title_gap
+    ty -= 0.5
+    col_x = [x + pad]
+    for f in col_fracs[:-1]:
+        col_x.append(col_x[-1] + f * (w - 2 * pad))
+    for ci, htext in enumerate(headers):
+        ax.text(col_x[ci], ty, htext, color=INK, fontsize=body_size, weight="bold", ha="left", va="top", family=FONT)
+    ty -= row_gap
+    ax.plot([x + pad, x + w - pad], [ty + row_gap * 0.35, ty + row_gap * 0.35], color=LINE, linewidth=1.0)
+    for row in rows:
+        for ci, cell in enumerate(row):
+            ax.text(col_x[ci], ty, str(cell), color=MUTED if ci == 0 else INK, fontsize=body_size, ha="left", va="top", family=FONT)
+        ty -= row_gap
+    return y_bottom
+
+def stat_tile(x, y_top, w, h, color, big_text, label):
+    y_bottom = y_top - h
+    ax.add_patch(FancyBboxPatch((x, y_bottom), w, h, boxstyle="round,pad=0.35,rounding_size=0.9",
+                                 linewidth=0, facecolor=color, zorder=3))
+    ax.text(x + w / 2, y_bottom + h * 0.62, big_text, color="white", fontsize=24, weight="bold",
+            ha="center", va="center", family=FONT)
+    for i, ln in enumerate(wrap_to_width(label, w - 3, 11)):
+        ax.text(x + w / 2, y_bottom + h * 0.30 - i * 1.5, ln, color="#D7E6F5", fontsize=11,
+                ha="center", va="center", family=FONT)
+    return y_bottom
+
+def equation_panel(x, y_top, w, color, title, eqs, title_size=16):
+    """eqs: list of (eq_tex, eq_label, slot_height, label_offset)."""
+    pad = 1.6
+    title_gap = (title_size / PT_PER_UNIT) * 1.3
+    total_slots = sum(e[2] for e in eqs)
+    h = pad + title_gap + 1.0 + total_slots + pad
+    y_bottom = y_top - h
+    ax.add_patch(FancyBboxPatch((x, y_bottom), w, h, boxstyle="round,pad=0.35,rounding_size=0.9",
+                                 linewidth=1.5, edgecolor=color, facecolor="white", zorder=3))
+    ty = y_top - pad - title_size / PT_PER_UNIT
+    ax.text(x + pad, ty, title, color=color, fontsize=title_size, weight="bold", ha="left", va="top", family=FONT)
+    ty -= title_gap + 1.0
+    for eq_tex, eq_label, slot_h, label_offset in eqs:
+        ax.text(x + w / 2, ty, eq_tex, color=INK, fontsize=14.5, ha="center", va="top")
+        ax.text(x + w / 2, ty - label_offset, eq_label, color=MUTED, fontsize=10.5, style="italic", ha="center", va="top", family=FONT)
+        ty -= slot_h
+    return y_bottom
 
 # ---------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------
-HEADER_H = 18.5
+HEADER_H = 16.5
 header_y0 = H - HEADER_H
 ax.add_patch(Rectangle((0, header_y0), W, HEADER_H, facecolor="#0B2436", edgecolor="none", zorder=1))
 
-ax.add_patch(FancyBboxPatch((MARGIN, header_y0 + 3.5), 15, 11.5, boxstyle="round,pad=0.3,rounding_size=0.8",
+ax.add_patch(FancyBboxPatch((MARGIN, header_y0 + 3.3), 15, 11.2, boxstyle="round,pad=0.3,rounding_size=0.8",
                              linewidth=1.2, edgecolor="#9FC3E8", facecolor="#13344A", zorder=2))
-ax.text(MARGIN + 7.5, header_y0 + 9.25, "IGNTU\nLOGO", color="#CFE2F3", fontsize=14, weight="bold", ha="center", va="center", family=FONT)
+ax.text(MARGIN + 7.5, header_y0 + 8.9, "IGNTU\nLOGO", color="#CFE2F3", fontsize=14, weight="bold", ha="center", va="center", family=FONT)
 
-ax.add_patch(FancyBboxPatch((W - MARGIN - 15, header_y0 + 3.5), 15, 11.5, boxstyle="round,pad=0.3,rounding_size=0.8",
+ax.add_patch(FancyBboxPatch((W - MARGIN - 15, header_y0 + 3.3), 15, 11.2, boxstyle="round,pad=0.3,rounding_size=0.8",
                              linewidth=1.2, edgecolor="#9FC3E8", facecolor="#13344A", zorder=2))
-ax.text(W - MARGIN - 7.5, header_y0 + 10.6, "IEEE", color="white", fontsize=17, weight="bold", ha="center", va="center", family=FONT)
-ax.text(W - MARGIN - 7.5, header_y0 + 7.4, "AGERS 2026", color="#CFE2F3", fontsize=13, weight="bold", ha="center", va="center", family=FONT)
-ax.text(W - MARGIN - 7.5, header_y0 + 4.8, "[insert official logo]", color="#7FA5C7", fontsize=9.5, style="italic", ha="center", va="center", family=FONT)
+ax.text(W - MARGIN - 7.5, header_y0 + 10.3, "IEEE", color="white", fontsize=16, weight="bold", ha="center", va="center", family=FONT)
+ax.text(W - MARGIN - 7.5, header_y0 + 7.2, "AGERS 2026", color="#CFE2F3", fontsize=12.5, weight="bold", ha="center", va="center", family=FONT)
+ax.text(W - MARGIN - 7.5, header_y0 + 4.7, "[insert official logo]", color="#7FA5C7", fontsize=9, style="italic", ha="center", va="center", family=FONT)
 
 title_text = ("Machine Learning-Based Urban Morphological Signature Mapping Using Open Building\n"
               "Footprints and UMAP Clustering: A Grid-Based Assessment in Bhopal City, India")
-ax.text(W / 2, header_y0 + 16.3, title_text, color="white", fontsize=27, weight="bold",
-        ha="center", va="top", family=FONT, linespacing=1.32)
-ax.text(W / 2, header_y0 + 6.9,
+ax.text(W / 2, header_y0 + 15.9, title_text, color="white", fontsize=25.5, weight="bold",
+        ha="center", va="top", family=FONT, linespacing=1.3)
+ax.text(W / 2, header_y0 + 6.7,
         "Mukul Maravi   •   Dr. Janki Prasad   •   Bikash Das (IEEE Member)",
-        color="#D7E6F5", fontsize=19, ha="center", va="top", family=FONT)
-ax.text(W / 2, header_y0 + 4.3,
+        color="#D7E6F5", fontsize=18, ha="center", va="top", family=FONT)
+ax.text(W / 2, header_y0 + 4.2,
         "Department of Geography, Faculty of Earth Science, Indira Gandhi National Tribal University, Amarkantak, Madhya Pradesh, India",
-        color="#9FC3E8", fontsize=14.5, ha="center", va="top", family=FONT)
-ax.text(W / 2, header_y0 + 1.8,
+        color="#9FC3E8", fontsize=13.5, ha="center", va="top", family=FONT)
+ax.text(W / 2, header_y0 + 1.7,
         "IEEE AGERS 2026  —  Paper #1571358824  —  research.mukul.maravi@igntu.ac.in",
-        color="#7FA5C7", fontsize=13, ha="center", va="top", family=FONT, style="italic")
+        color="#7FA5C7", fontsize=12, ha="center", va="top", family=FONT, style="italic")
+
+y = header_y0 - 1.6
 
 # ---------------------------------------------------------------------
-# Footer
+# BAND 1: INTRODUCTION & AIMS  (Introduction | Research Gap | Objectives)
 # ---------------------------------------------------------------------
-FOOTER_H = 18.5
-ax.add_patch(Rectangle((0, 0), W, FOOTER_H, facecolor="#F4F7FA", edgecolor="none", zorder=1))
-ax.plot([0, W], [FOOTER_H, FOOTER_H], color=LINE, linewidth=1.2)
+y = band_header(y, "INTRODUCTION & AIMS")
+y -= 1.6
+row_top = y
+cx = [MARGIN, MARGIN + COL3_W + GUTTER, MARGIN + 2 * (COL3_W + GUTTER)]
+y1 = heading_box(cx[0], row_top, COL3_W, C_DATA, "Introduction", [
+    "Rapid, often unplanned urban expansion has outpaced conventional planning tools in developing-country cities.",
+    "LULC classification captures coarse land-use category, not physical morphology — building density, footprint size, or its spatial variability.",
+    "Bhopal combines a dense historic core with rapidly expanding peri-urban fringes.",
+], title_size=17, body_size=13)
+y2 = heading_box(cx[1], row_top, COL3_W, C_FEAT, "Research Gap", [
+    "Prior LULC studies document areal and morphological change in Bhopal over recent decades.",
+    "A quantitative, grid-based characterization of internal morphological heterogeneity — as distinct from a functional LULC classification — has not been established.",
+], title_size=17, body_size=13)
+y3 = heading_box(cx[2], row_top, COL3_W, C_MODEL, "Objectives of the Study", [
+    "Compute building-level morphological indicators per 1 km grid cell from OBF and WSF data.",
+    "Reduce and cluster this indicator space using UMAP and K-Means into interpretable signatures.",
+    "Independently validate clusters via internal indices and global/local Moran's I.",
+    "Report both favorable and unfavorable validation outcomes transparently.",
+], title_size=17, body_size=13)
+y = min(y1, y2, y3)
+
+# ---------------------------------------------------------------------
+# BAND 2: METHODS & METHODOLOGY  (workflow chart + key equations)
+# ---------------------------------------------------------------------
+y -= 1.5
+y = band_header(y, "METHODS & METHODOLOGY")
+y -= 1.8
+meth_img = mpimg.imread(f"{FIG_DIR}/methodology_dashboard_fullHD.png")
+ih, iw = meth_img.shape[0], meth_img.shape[1]
+meth_h = 32.0
+meth_w = meth_h * (iw / ih)
+meth_x = (W - meth_w) / 2
+meth_y_bottom = y - meth_h
+ax.imshow(meth_img, extent=(meth_x, meth_x + meth_w, meth_y_bottom, y), zorder=3, aspect="auto")
+ax.add_patch(Rectangle((meth_x, meth_y_bottom), meth_w, meth_h, fill=False, edgecolor=LINE, linewidth=1.2, zorder=4))
+y = meth_y_bottom - 2.0
+
+y = equation_panel(MARGIN, y, W - 2 * MARGIN, C_FEAT, "Key Equations", [
+    (r"$Z_{ij}=\dfrac{X_{ij}-\mu_j}{\sigma_j}$", "Eq. (12) — Z-score standardization of the five morphological indicators", 4.4, 2.3),
+    (r"$\min\;\sum_{k=1}^{6}\sum_{x_i \in C_k}\Vert x_i-\mu_k\Vert^2$", "Eq. (14) — K-Means clustering objective, k = 6", 4.4, 2.3),
+    (r"$I=\dfrac{n}{W}\cdot\dfrac{\sum_i\sum_j w_{ij}(x_i-\bar x)(x_j-\bar x)}{\sum_i(x_i-\bar x)^2}$", "Eq. (15) — Global Moran's I (spatial autocorrelation)", 6.6, 3.6),
+], title_size=17)
+
+# ---------------------------------------------------------------------
+# BAND 3: RESULTS & DISCUSSION
+# ---------------------------------------------------------------------
+y -= 1.6
+y = band_header(y, "RESULTS & DISCUSSION")
+y -= 1.8
+row_top = y
+rx = [MARGIN + i * (COL_W + GUTTER) for i in range(4)]
+
+y1 = mini_table(rx[0], row_top, COL_W, C_DATA, "3.1 Cluster Profile Summary",
+                ["Cluster", "n", "Bldg/cell", "Dens."],
+                [["Open Land/Water", 73, 2, "0.00"],
+                 ["Sparse Peri-Urban", 85, 31, "0.01"],
+                 ["Low-Density Res.", 70, 72, "0.02"],
+                 ["Medium-Density Res.", 62, 404, "0.08"],
+                 ["Urban Core/High-Int.", 72, 962, "0.32"],
+                 ["Compact Urban Fabric", 133, 315, "0.12"]],
+                [0.46, 0.16, 0.22, 0.16], title_size=14, body_size=10.3)
+
+y2 = mini_table(rx[1], row_top, COL_W, C_FEAT, "3.2 Cluster Validity Metrics",
+                ["Metric", "UMAP sp.", "Raw sp."],
+                [["Silhouette", "0.567", "0.229"],
+                 ["Davies-Bouldin", "0.554", "1.090"],
+                 ["k=6 vs. k-scan", "not optimal", "(k=9/10 higher)"],
+                 ["Stability (ARI)", "0.78–0.79", "0.29 (no UMAP)"]],
+                [0.46, 0.27, 0.27], title_size=14, body_size=10.3)
+
+y3 = heading_box(rx[2], row_top, COL_W, C_MODEL, "3.3 Key Findings", [
+    "UMAP materially reshapes the partition — raw-space K-Means agrees only weakly (ARI = 0.29).",
+    "Six clusters map onto interpretable urban-form categories.",
+    "Validation is deliberately two-track: internal indices assess the partition; spatial tests assess non-randomness.",
+], title_size=14, body_size=10.3)
+
+y4a = stat_tile(rx[3], row_top, COL_W, 11.5, C_VALID, "I = 0.432", "Global Moran's I, p = 0.001")
+y4b = stat_tile(rx[3], y4a - 1.0, COL_W, 11.5, C_VALID, "62.5%", "Urban Core ∩ LISA High-High overlap")
+y4 = y4b
+
+y = min(y1, y2, y3, y4)
+y -= 1.6
+
+# Figures strip (author's own maps/charts)
+row_top = y
+labels = [
+    ("PASTE FIG. 1", "1 km grid, WSF mask & OBF footprints (QGIS)"),
+    ("PASTE FIG. 2", "UMAP projection of the six signature clusters"),
+    ("PASTE FIG. 3", "Cluster profile dashboard"),
+    ("PASTE FIG. 4", "Local Moran's I (LISA) cluster map"),
+]
+ph_bottoms = []
+colors = [C_DATA, C_FEAT, C_MODEL, C_VALID]
+for i, (lab, sub) in enumerate(labels):
+    ph_bottoms.append(placeholder_box(rx[i], row_top, COL_W, 22, colors[i], lab, sub))
+y = min(ph_bottoms)
+
+# ---------------------------------------------------------------------
+# BAND 4: CONCLUSION & FUTURE WORKS  |  REFERENCES & ACKNOWLEDGEMENT
+# ---------------------------------------------------------------------
+y -= 1.6
+half_w = (W - 2 * MARGIN - GUTTER) / 2
+band_y_top = y
+ax.add_patch(Rectangle((0, y - 4.6), half_w + MARGIN, 4.6, facecolor=BAND, edgecolor="none", zorder=2))
+ax.text(MARGIN + half_w / 2, y - 2.3, "CONCLUSION & FUTURE WORKS", color="white", fontsize=16.5, weight="bold",
+        ha="center", va="center", family=FONT)
+ax.add_patch(Rectangle((MARGIN + half_w + GUTTER, y - 4.6), half_w + MARGIN, 4.6, facecolor=BAND, edgecolor="none", zorder=2))
+ax.text(MARGIN + half_w + GUTTER + half_w / 2, y - 2.3, "REFERENCES & ACKNOWLEDGEMENT", color="white", fontsize=16.5, weight="bold",
+        ha="center", va="center", family=FONT)
+y = band_y_top - 4.6 - 1.6
+
+yL = heading_box(MARGIN, y, half_w, C_OUT, "", [
+    "A replicable, low-cost, machine-learning framework for morphology-based urban monitoring, using only free, open satellite-derived data.",
+    "250 m grid resolution and independent ground-truth validation were not tested this round — named explicitly as priority future work.",
+    "k = 6 is typologically motivated, not a uniquely determined ground truth; designed for extension to other data-scarce Indian cities.",
+], title_size=1, body_size=13.5)
 
 refs = [
     "[1] Jochem et al. Environ. Plan. B 2021, 48, 1161–1179.",
@@ -167,103 +316,28 @@ refs = [
     "[9] Sirko et al. Open Buildings. arXiv:2107.12283, 2021.",
     "[12] Moran. Biometrika 1950, 37, 17–23.",
 ]
-ax.text(MARGIN, FOOTER_H - 2.6, "REFERENCES (selected)", color=C_DATA, fontsize=18, weight="bold",
-        ha="left", va="top", family=FONT)
-ty0 = FOOTER_H - 5.4
-col_split = 5
+rx0 = MARGIN + half_w + GUTTER
+ref_col_w = (half_w - GUTTER) / 2
+ty = y
 for i, r in enumerate(refs):
-    cx = MARGIN if i < col_split else MARGIN + COL_W + GUTTER
-    cy = ty0 - (i if i < col_split else i - col_split) * 1.95
-    ax.text(cx, cy, r, color=INK, fontsize=13.5, ha="left", va="top", family=FONT)
+    cx_ = rx0 if i < 5 else rx0 + ref_col_w + GUTTER
+    cy = ty - (i if i < 5 else i - 5) * 1.85
+    ax.text(cx_, cy, r, color=INK, fontsize=11.5, ha="left", va="top", family=FONT)
 
-ack_x = MARGIN + 2 * (COL_W + GUTTER)
-ax.text(ack_x, FOOTER_H - 2.6, "ACKNOWLEDGMENTS", color=C_DATA, fontsize=18, weight="bold",
-        ha="left", va="top", family=FONT)
-ack_text = ("The authors thank the GIS Lab, Department of Geography, Faculty of Earth Science, IGNTU, "
-            "and the developers of the Google Research Open Buildings and World Settlement Footprint "
-            "datasets for making them openly available.")
-for i, ln in enumerate(wrap_to_width(ack_text, COL_W, 13.5)):
-    ax.text(ack_x, FOOTER_H - 5.4 - i * 1.95, ln, color=INK, fontsize=13.5, ha="left", va="top", family=FONT)
-ax.text(ack_x, FOOTER_H - 13.8,
-        "Full paper, supplementary data and code available on request from the corresponding author.",
-        color=MUTED, fontsize=12, style="italic", ha="left", va="top", family=FONT)
+ack_y = ty - 5 * 1.85 - 2.4
+ax.text(rx0, ack_y, "Acknowledgments:", color=C_DATA, fontsize=13, weight="bold", ha="left", va="top", family=FONT)
+ack_text = ("The authors thank the GIS Lab, Department of Geography, Faculty of Earth Science, IGNTU, and the "
+            "developers of the Google Research Open Buildings and World Settlement Footprint datasets.")
+ty2 = ack_y - 1.9
+for ln in wrap_to_width(ack_text, half_w - 2, 11.5):
+    ax.text(rx0, ty2, ln, color=INK, fontsize=11.5, ha="left", va="top", family=FONT)
+    ty2 -= 1.7
+yR = ty2 - 0.8
 
-# ---------------------------------------------------------------------
-# Methodology Pipeline Overview -- full-width, embedded directly
-# ---------------------------------------------------------------------
-BODY_TOP = header_y0 - 2.2
-meth_img = mpimg.imread(f"{FIG_DIR}/methodology_dashboard_fullHD.png")
-ih, iw = meth_img.shape[0], meth_img.shape[1]
-meth_h = 42.0
-meth_w = meth_h * (iw / ih)
-meth_x = (W - meth_w) / 2
-meth_y_bottom = BODY_TOP - meth_h
-ax.imshow(meth_img, extent=(meth_x, meth_x + meth_w, meth_y_bottom, BODY_TOP), zorder=3, aspect="auto")
-ax.add_patch(Rectangle((meth_x, meth_y_bottom), meth_w, meth_h, fill=False, edgecolor=LINE, linewidth=1.3, zorder=4))
+y = min(yL, yR) - 1.5
+ax.plot([0, W], [y, y], color=LINE, linewidth=1.0)
 
-# ---------------------------------------------------------------------
-# Body columns
-# ---------------------------------------------------------------------
-COLS_TOP = meth_y_bottom - 2.6
-BODY_BOTTOM = FOOTER_H + 2.5
-
-# ---- Column 1: Abstract, Introduction, placeholder for Fig. 1 ----
-x = COL_X[0]
-y = COLS_TOP
-y = heading_box(x, y, COL_W, C_DATA, "Abstract", [
-    "A machine-learning framework integrating Open Building Footprints (143,864 structures) and World "
-    "Settlement Footprint data across a 1 km grid (495 cells) in Bhopal, India — deriving six urban "
-    "morphological signatures via UMAP and K-Means, validated with cluster-internal indices and global/local Moran's I.",
-], title_size=21, body_size=16)
-y -= 2.2
-y = heading_box(x, y, COL_W, C_DATA, "1. Introduction", [
-    "India's urban population: 31.8% (2011) → 38.2% by 2036, concentrated in understudied Tier-II/III cities.",
-    "LULC tells you land-use category — not building density, footprint size, or spatial variability.",
-    "Bhopal lacks a quantitative, grid-based characterization of its morphological heterogeneity.",
-])
-y -= 2.2
-y = placeholder_box(x, y, COL_W, 26, C_DATA, "PASTE FIG. 1 HERE",
-                     "1 km grid, WSF mask, and OBF footprints integrated in QGIS")
-
-# ---- Column 2: Study Area & Data, Six Signatures, placeholders for Fig. 2 & 3 ----
-x = COL_X[1]
-y = COLS_TOP
-y = heading_box(x, y, COL_W, C_FEAT, "2. Study Area & Data", [
-    "Bhopal Municipal Corporation (~411 km²); 1 km × 1 km grid, UTM 43N, 495 cells.",
-    "OBF v3 (Google Research, via GEE): 143,864 building polygons. WSF 2015 (DLR, 10 m): complementary mask.",
-    "423/495 cells populated; 72 boundary cells zero-filled, not discarded.",
-], title_size=21, body_size=16)
-y -= 2.2
-y = placeholder_box(x, y, COL_W, 16, C_FEAT, "PASTE FIG. 2 HERE", "UMAP projection of the six signature clusters")
-y -= 2.2
-y = heading_box(x, y, COL_W, C_MODEL, "3. Six Morphological Signatures", [
-    "Open Land/Water, Sparse Peri-Urban, Low- and Medium-Density Residential.",
-    "Urban Core / High-Intensity Built-Up: highest mean building count (962/cell) and density (0.32).",
-    "Compact Urban Fabric: largest (417 m²) and most variable (SD 736 m²) footprint size.",
-])
-y -= 2.2
-y = placeholder_box(x, y, COL_W, 20, C_MODEL, "PASTE FIG. 3 HERE", "Cluster profile dashboard (building count, density, footprint area by cluster)")
-
-# ---- Column 3: Validity, Spatial validation, placeholder for Fig. 4, Conclusion ----
-x = COL_X[2]
-y = COLS_TOP
-y = heading_box(x, y, COL_W, C_VALID, "4. Cluster Validity", [
-    "Silhouette / Davies-Bouldin: UMAP space 0.567 / 0.554; raw indicator space 0.229 / 1.090 (reported transparently).",
-    "k=6 is not silhouette-optimal (k=9/10 score higher) — chosen for typological interpretability.",
-    "Stability: 10 seeds + 9 UMAP settings, mean ARI ≈ 0.78–0.79.",
-], title_size=21, body_size=16)
-y -= 2.2
-y = heading_box(x, y, COL_W, C_VALID, "5. Spatial Autocorrelation", [
-    "Global Moran's I: I = 0.432, p = 0.001 (999-permutation) — strong, significant spatial structure.",
-    "62.5% of the Urban Core cluster overlaps the significant LISA High-High hotspot — the strongest validation result.",
-])
-y -= 2.2
-y = placeholder_box(x, y, COL_W, 20, C_VALID, "PASTE FIG. 4 HERE", "Local Moran's I (LISA) cluster map of the Urban Morphological Index")
-y -= 2.2
-y = heading_box(x, y, COL_W, C_OUT, "6. Limitations & Conclusion", [
-    "250 m grid and independent ground-truth validation not tested this round — priority future work.",
-    "A replicable, low-cost framework designed for extension to other data-scarce Indian cities.",
-], title_size=21, body_size=16)
+print("Final content bottom (data units, 0 = page bottom):", round(y, 2), "of", H)
 
 plt.savefig(f"{FIG_DIR}/AGERS2026_Poster_A0.png", dpi=150, facecolor=BG)
 plt.savefig(f"/home/user/Research-and-Academic-work/Bhopal_Urban_Morphology_UMAP/AGERS2026_Poster_A0.pdf", dpi=150, facecolor=BG)
