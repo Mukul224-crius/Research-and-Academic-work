@@ -82,17 +82,18 @@ rows = [
     ["Silhouette", "0.567", "0.229"],
     ["Davies-Bouldin", "0.554", "1.090"],
 ]
-tbl = ax.table(cellText=rows, loc="center", cellLoc="center", bbox=[0.0, 0.38, 1.0, 0.5])
-tbl.auto_set_font_size(False); tbl.set_fontsize(12.5)
+tbl = ax.table(cellText=rows, loc="center", cellLoc="center", bbox=[0.0, 0.42, 1.0, 0.46])
+tbl.auto_set_font_size(False); tbl.set_fontsize(14.5)
 for (r, c), cell in tbl.get_celld().items():
     cell.set_edgecolor(GRID)
+    cell.set_height(cell.get_height() * 1.15)
     if r == 0:
         cell.set_facecolor("#E9EEF3"); cell.set_text_props(weight="bold", color=INK)
     else:
         cell.set_facecolor("white")
-ax.text(0.5, 0.18, "k-scan (k=2–10): k=6 is NOT silhouette-optimal\n(k=9: 0.598, k=10: 0.592) — chosen for\ntypological interpretability.",
-        ha="center", va="center", fontsize=11.5, color=MUTED, transform=ax.transAxes,
-        bbox=dict(boxstyle="round,pad=0.5", fc="#F4F7FA", ec=GRID))
+ax.text(0.5, 0.20, "k-scan (k=2–10): k=6 is NOT silhouette-optimal\n(k=9: 0.598, k=10: 0.592) — chosen for\ntypological interpretability over statistical\noptimality.",
+        ha="center", va="center", fontsize=13, color=MUTED, transform=ax.transAxes,
+        bbox=dict(boxstyle="round,pad=0.6", fc="#F4F7FA", ec=GRID))
 
 # ---- (c) Cluster profile constellation (radar) ----
 ax = fig.add_subplot(gs[0, 2], projection="polar")
@@ -144,20 +145,31 @@ ax.legend(wedges, [n.replace("\n", " ") for n in cluster_names], loc="upper cent
           bbox_to_anchor=(0.5, -0.02), ncol=2, fontsize=8.6, frameon=False)
 
 # ---- (f) Summary stat rings ----
-ax = fig.add_subplot(gs[1, 2]); ax.axis("off"); ax.set_xlim(0, 3); ax.set_ylim(0, 1.1); ax.set_aspect("equal")
+ax = fig.add_subplot(gs[1, 2]); ax.axis("off")
 panel_title(ax, "3.6  Summary / Validation")
+# Size the data range to this subplot's own physical box so equal-aspect
+# circles fill the full panel with no letterboxing or distortion.
+pos = ax.get_position()
+fig_w_in, fig_h_in = fig.get_size_inches()
+box_w_in, box_h_in = pos.width * fig_w_in, pos.height * fig_h_in
+ar = box_w_in / box_h_in
+ax.set_xlim(0, ar); ax.set_ylim(0, 1.0); ax.set_aspect("equal")
 
 def stat_ring(ax, cx, cy, r, frac, color, big_text, label):
-    ax.add_patch(Wedge((cx, cy), r, 90, 90 - 360, width=r * 0.28, facecolor=GRID, zorder=1))
-    ax.add_patch(Wedge((cx, cy), r, 90, 90 - 360 * frac, width=r * 0.28, facecolor=color, zorder=2))
-    ax.text(cx, cy + 0.02, big_text, ha="center", va="center", fontsize=13.5, weight="bold", color=INK, zorder=3)
-    ax.text(cx, cy - r - 0.14, label, ha="center", va="top", fontsize=10, color=MUTED, wrap=True)
+    ax.add_patch(Wedge((cx, cy), r, 90, 90 - 360, width=r * 0.30, facecolor=GRID, zorder=1))
+    ax.add_patch(Wedge((cx, cy), r, 90, 90 - 360 * frac, width=r * 0.30, facecolor=color, zorder=2,
+                        edgecolor="white", linewidth=0.5))
+    ax.text(cx, cy + 0.01, big_text, ha="center", va="center", fontsize=16.5, weight="bold", color=INK, zorder=3)
+    ax.text(cx, cy - r - 0.10, label, ha="center", va="top", fontsize=11.5, color=MUTED)
 
-stat_ring(ax, 0.52, 0.95, 0.22, 423 / 495, "#2E6E8E", "85.5%", "Populated cells\n(423 / 495)")
-stat_ring(ax, 1.5, 0.95, 0.22, 0.625, "#A6631B", "62.5%", "Urban Core ∩ LISA\nHigh-High overlap")
-stat_ring(ax, 2.48, 0.95, 0.22, 0.432, "#5E6B8C", "I=0.432", "Global Moran's I\n(p = 0.001)")
-ax.text(1.5, 0.08, "71 High-High / 58 Low-Low\nsignificant LISA cells (999-perm. test)",
-        ha="center", va="center", fontsize=10, color=MUTED)
+cx_positions = [ar * 0.19, ar * 0.5, ar * 0.81]
+r_ring = min(0.40, ar * 0.16)
+cy_ring = 0.70
+stat_ring(ax, cx_positions[0], cy_ring, r_ring, 423 / 495, "#2E6E8E", "85.5%", "Populated cells\n(423 / 495)")
+stat_ring(ax, cx_positions[1], cy_ring, r_ring, 0.625, "#A6631B", "62.5%", "Urban Core ∩ LISA\nHigh-High overlap")
+stat_ring(ax, cx_positions[2], cy_ring, r_ring, 0.432, "#5E6B8C", "I = 0.432", "Global Moran's I\n(p = 0.001)")
+ax.text(ar / 2, 0.08, "71 High-High / 58 Low-Low significant\nLISA cells (999-permutation test)",
+        ha="center", va="center", fontsize=11.5, color=MUTED)
 
 fig.text(0.5, 0.025, "Source: Maravi, Prasad & Das (2026), IEEE AGERS 2026, Paper #1571358824 — validation/*.csv",
          ha="center", fontsize=9.5, style="italic", color=MUTED)
