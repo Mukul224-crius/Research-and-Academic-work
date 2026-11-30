@@ -131,6 +131,7 @@ ax.spines[["top", "right"]].set_visible(False)
 
 # ---- (e) Cluster size distribution (donut) ----
 ax = fig.add_subplot(gs[1, 1])
+ax.set_aspect("equal")
 panel_title(ax, "3.5  Cluster Size Distribution")
 wedges, _ = ax.pie(n_cells, colors=cluster_colors, startangle=90, counterclock=False,
                     wedgeprops=dict(width=0.42, edgecolor="white", linewidth=1.5))
