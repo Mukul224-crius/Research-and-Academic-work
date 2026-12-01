@@ -19,7 +19,7 @@ INK = "#1B2430"
 MUTED = "#4A5A6A"
 NAVY = "#16304A"       # top-level headers / final output
 TEAL = "#2E6E8E"       # primary/secondary dataset + analysis headers
-GREEN = "#3F8F82"      # industrial-track sub-headers
+GREEN = "#3F8F82"      # industrial-track sub-headers (fallback)
 PURPLE = "#6B5B95"     # industrial-track detail boxes
 RED = "#B0453A"        # final accent arrow
 WHITE_BORDER = "#9FB0C2"
@@ -28,6 +28,19 @@ BAND2_BG = "#E7F3EF"
 BAND3_BG = "#EAF1F8"
 LABEL_BG = "#D7E3EF"
 FONT = "DejaVu Sans"
+
+# richer per-section palette, echoing the original diagram's color identity
+CREAM = "#FBF3DF"          # band-1 content boxes
+PALE_BLUE = "#E3EEF8"      # LULC-track sub-boxes
+PALE_LAV = "#E2E1EF"       # physical-extension-track sub-boxes
+OLIVE = "#7C8B3E"          # "Industrial Evolution"
+FOREST = "#4D6E52"         # "Role of HDC in industrial development"
+GOLD = "#C8972A"           # "AMRUT 2.0 ..."
+DEEP_PURPLE = "#4B3B6B"    # "Industrial and economic development"
+SLATE_TEAL = "#4A7A7E"     # band-3 top headers
+OLIVE_TEAL = "#79936B"     # "Analysis of Urban Expansion" / morphology bar
+MAUVE = "#9B7FB0"          # "Analysis of Industrial Development"
+IMPACT_FILLS = ["white", "#DCEAD1", "#F3DCC9", "#F6CDAE", "#DCE6F2", "#E3DCF0"]
 
 W, H = 176, 100
 fig, ax = plt.subplots(figsize=(28, 16), dpi=200)
@@ -147,12 +160,12 @@ pd2 = box(150, 88, 20, 4.5, "Primary Datasets", TEAL, TEAL, "white", max_fs=10.5
 arrow((92, 93.5), (35, 90.3)); arrow((92, 93.5), (92, 90.3)); arrow((92, 93.5), (150, 90.3))
 
 fo1 = box(35, 78, 26, 9, "Field Observation, Spatial Investigation, Ground Truth Verification",
-          "white", TEAL, INK, max_fs=9.5, icon="scatter")
-ustd = box(68, 78, 22, 9, "Urban spatial Temporal Datasets", "white", TEAL, INK, max_fs=9.5, icon="building")
-topo = box(95, 78, 22, 9, "Topo Sheets F-45/5/16 and OSM data", "white", TEAL, INK, max_fs=9.5, icon="map")
-ind_ds = box(122, 78, 23, 9, "Industrial Datasets HMC, HDA, HDC", "white", TEAL, INK, max_fs=9.5, icon="factory")
+          CREAM, TEAL, INK, max_fs=9.5, icon="scatter")
+ustd = box(68, 78, 22, 9, "Urban spatial Temporal Datasets", PALE_BLUE, TEAL, INK, max_fs=9.5, icon="building")
+topo = box(95, 78, 22, 9, "Topo Sheets F-45/5/16 and OSM data", PALE_BLUE, TEAL, INK, max_fs=9.5, icon="map")
+ind_ds = box(122, 78, 23, 9, "Industrial Datasets HMC, HDA, HDC", CREAM, TEAL, INK, max_fs=9.5, icon="factory")
 fo2 = box(150, 78, 26, 9, "Field Observation, Spatial Investigation, Ground Truth Verification",
-          "white", TEAL, INK, max_fs=9.5, icon="factory")
+          CREAM, TEAL, INK, max_fs=9.5, icon="factory")
 
 arrow((35, 85.7), (35, 82.5)); arrow((92, 85.7), (68, 82.5)); arrow((150, 85.7), (150, 82.5))
 arrow((48, 78), (57, 78)); arrow((79, 78), (84, 78)); arrow((106, 78), (110.5, 78))
@@ -165,12 +178,12 @@ lulc_h = box(40, 66, 27, 4.5, "Urban LULC Simulation", NAVY, NAVY, "white", max_
 phys_h = box(95, 66, 30, 4.5, "Urban Physical Extension", NAVY, NAVY, "white", max_fs=11, bold=True)
 arrow((68, 73.5), (40, 68.3)); arrow((95, 73.5), (95, 68.3))
 
-existing = box(30, 58, 17, 6, "Urban existing LULC", "white", TEAL, INK, max_fs=9)
-geoai = box(51, 58.5, 19, 9, "LULC simulation by Geo-AI", "white", TEAL, INK, max_fs=9, icon="satellite")
-landsat = box(30, 50, 17, 5, "Landsat 5TM/7ETM+8OLI-TIRS", "white", TEAL, INK, max_fs=8)
-chg = box(30, 42.5, 17, 6, "Change detection and land transformation", "white", TEAL, INK, max_fs=8.5)
+existing = box(30, 58, 17, 6, "Urban existing LULC", PALE_BLUE, TEAL, INK, max_fs=9)
+geoai = box(51, 58.5, 19, 9, "LULC simulation by Geo-AI", PALE_BLUE, TEAL, INK, max_fs=9, icon="satellite")
+landsat = box(30, 50, 17, 5, "Landsat 5TM/7ETM+8OLI-TIRS", PALE_BLUE, TEAL, INK, max_fs=8)
+chg = box(30, 42.5, 17, 6, "Change detection and land transformation", PALE_BLUE, TEAL, INK, max_fs=8.5)
 ca_ann = box(51, 47, 19, 10, "CA-ANN & AI-LSTM (RNN) simulation for future urban LULC and built-up estimation and extraction",
-             "white", TEAL, INK, max_fs=8)
+             PALE_BLUE, TEAL, INK, max_fs=8)
 lulc_out = box(41, 35, 36, 5, "Urban LULC estimation, classification, and extraction", "white", NAVY, INK, max_fs=9.5)
 
 arrow((40, 63.5), (30, 61)); arrow((40, 63.5), (51, 63))
@@ -178,16 +191,16 @@ arrow((30, 55), (30, 52.5)); arrow((30, 47.5), (30, 45.5))
 arrow((51, 54), (51, 52))
 arrow((30, 39.5), (35, 37.5)); arrow((51, 42), (46, 37.5))
 
-ntl = box(84, 58, 20, 7, "NTL DMSP-OLS (2015-2013) and VIIRS-DRS-SNPP (2015-2023)", "white", TEAL, INK, max_fs=8)
-frag = box(106, 58, 17, 7, "Urban FRAGMENT and LEI", "white", TEAL, INK, max_fs=8.5)
-ais = box(126, 58, 18, 7, "Urban multi-dimensional AIS", "white", TEAL, INK, max_fs=8.5)
+ntl = box(84, 58, 20, 7, "NTL DMSP-OLS (2015-2013) and VIIRS-DRS-SNPP (2015-2023)", PALE_LAV, TEAL, INK, max_fs=8)
+frag = box(106, 58, 17, 7, "Urban FRAGMENT and LEI", PALE_LAV, TEAL, INK, max_fs=8.5)
+ais = box(126, 58, 18, 7, "Urban multi-dimensional AIS", PALE_LAV, TEAL, INK, max_fs=8.5)
 arrow((95, 63.5), (84, 61.5)); arrow((95, 63.5), (106, 61.5)); arrow((95, 63.5), (126, 61.5))
 
-ntl_sp = box(79, 48, 11, 5, "NTL spatial dynamics", "white", TEAL, INK, max_fs=7.5)
-econ = box(91, 48, 11, 5, "Economic & electrification", "white", TEAL, INK, max_fs=7.5)
-spdyn = box(106, 48, 16, 5, "Spatial dynamics indices", "white", TEAL, INK, max_fs=8)
-mtli = box(122, 50, 16, 6, "Multi-temporal landscape indices", "white", TEAL, INK, max_fs=8)
-ghsl = box(122, 42, 16, 7, "GHSL, WSF, GUF, GAIA, GISA, GISD90, GHF, HFI, WFE", "white", TEAL, INK, max_fs=7)
+ntl_sp = box(79, 48, 11, 5, "NTL spatial dynamics", PALE_LAV, TEAL, INK, max_fs=7.5)
+econ = box(91, 48, 11, 5, "Economic & electrification", PALE_LAV, TEAL, INK, max_fs=7.5)
+spdyn = box(106, 48, 16, 5, "Spatial dynamics indices", PALE_LAV, TEAL, INK, max_fs=8)
+mtli = box(122, 50, 16, 6, "Multi-temporal landscape indices", PALE_LAV, TEAL, INK, max_fs=8)
+ghsl = box(122, 42, 16, 7, "GHSL, WSF, GUF, GAIA, GISA, GISD90, GHF, HFI, WFE", PALE_LAV, TEAL, INK, max_fs=7)
 arrow((84, 54.5), (79, 50.5)); arrow((84, 54.5), (91, 50.5))
 arrow((106, 54.5), (106, 50.5)); arrow((126, 54.5), (122, 53)); arrow((126, 54.5), (122, 45.5))
 
@@ -196,35 +209,36 @@ arrow((85, 45.5), (95, 37.5)); arrow((106, 45.5), (100, 37.5)); arrow((122, 44),
 arrow((79, 45.5), (85, 37.5)); arrow((91, 45.5), (95, 37.5))
 
 # Industrial track (right)
-ind_headers = ["Industrial Evolution", "Role of HDC in industrial development", "AMRUT 2.0, LUDCPs & 3D Planning"]
+ind_headers = ["Industrial Evolution", "Role of HDC in industrial development", "AMRUT 2.0, LUDCPs and 3D planning"]
 ind_header_fs = [8, 7.5, 7]
+ind_header_colors = [OLIVE, FOREST, GOLD]
 ind_details = [
-    "Industrial Advancement and Economic Development (Industrial Park – IED) (Industrial Development Corridor – IMC/IDC) (Industrial and others)",
-    "Role of HDC in industrial development (SAGAR 2030 & More); ports and port-based industry; industrial corridor and other roles",
-    "AMRUT 2.0, LUDCPs, and 3D planning (Integrated Urban Development Plan for 3D planning)",
+    "Industrial Advancement and Economic Development [Haldia Industrial Park (HIP) and spatial development (WBIDC; WBIIDC; WBSIDC; WBEIDC) and others.]",
+    "Role of HDC in Industrial Development [SAGARMALA Master Plan; and Proposed second dock basin. HDC land use; transport corridor; berth-Jetty-terminal system.]",
+    "AMRUT 2.0, LUDCPs, and Master plans: Industrial development [Proposed Haldia 3D urban planning.]",
 ]
 ind_x = [148, 159, 170]
-for x, htext, dtext, hfs in zip(ind_x, ind_headers, ind_details, ind_header_fs):
-    box(x, 65, 10.2, 7.5, htext, GREEN, GREEN, "white", max_fs=hfs, bold=True)
+for x, htext, dtext, hfs, hcol in zip(ind_x, ind_headers, ind_details, ind_header_fs, ind_header_colors):
+    box(x, 65, 10.2, 7.5, htext, hcol, hcol, "white", max_fs=hfs, bold=True)
     box(x, 51, 10.2, 18, dtext, "#F1EEF7", PURPLE, INK, max_fs=7.5)
     arrow((x, 61), (x, 60))
 arrow((122, 78), (148, 68.5)); arrow((150, 73.5), (159, 68.5))
-ind_econ = box(159, 35, 28, 5, "Industrial and economic development", NAVY, NAVY, "white", max_fs=9, bold=True)
+ind_econ = box(159, 35, 28, 5, "Industrial and economic development", DEEP_PURPLE, DEEP_PURPLE, "white", max_fs=9, bold=True)
 for x in ind_x:
     arrow((x, 42), (159, 37.5))
 
 # ---------------------------------------------------------------------
 # BAND 3 -- Synthesis & Output
 # ---------------------------------------------------------------------
-vis_map = box(62, 29.5, 28, 4, "Urban Landscape Visualization and Mapping", NAVY, NAVY, "white", max_fs=9, bold=True)
-idx_an = box(100, 29.5, 28, 4, "Urban Spatiotemporal Index Analysis", NAVY, NAVY, "white", max_fs=9, bold=True)
+vis_map = box(62, 29.5, 28, 4, "Urban Landscape Visualization and Mapping", SLATE_TEAL, SLATE_TEAL, "white", max_fs=9, bold=True)
+idx_an = box(100, 29.5, 28, 4, "Urban Spatiotemporal Index Analysis", SLATE_TEAL, SLATE_TEAL, "white", max_fs=9, bold=True)
 arrow((50, 32.5), (62, 31.5)); arrow((100, 32.5), (100, 31.5)); arrow((159, 32.5), (100, 31.7))
 
 data_an_l = box(8, 21, 7, 15, "Data\nAnalysis", NAVY, NAVY, "white", max_fs=9, bold=True)
 data_an_r = box(168, 21, 7, 15, "Data\nAnalysis", NAVY, NAVY, "white", max_fs=9, bold=True)
 
-exp_an = box(62, 24.5, 28, 4, "Analysis of Urban Expansion", TEAL, TEAL, "white", max_fs=9, bold=True)
-ind_an = box(100, 24.5, 28, 4, "Analysis of Industrial Development", TEAL, TEAL, "white", max_fs=9, bold=True)
+exp_an = box(62, 24.5, 28, 4, "Analysis of Urban Expansion", OLIVE_TEAL, OLIVE_TEAL, "white", max_fs=9, bold=True)
+ind_an = box(100, 24.5, 28, 4, "Analysis of Industrial Development", MAUVE, MAUVE, "white", max_fs=9, bold=True)
 arrow((62, 27.5), (62, 26.5)); arrow((100, 27.5), (100, 26.5))
 arrow((11.5, 21), (48, 24.5)); arrow((164.5, 21), (114, 24.5))
 
@@ -240,13 +254,13 @@ ix0 = 22
 iw = 20
 for i, (t, ic) in enumerate(impact_texts):
     cx = ix0 + i * (iw + 1.4)
-    box(cx, 13, iw, 10, t, "white", TEAL, INK, max_fs=8, icon=ic)
+    box(cx, 13, iw, 10, t, IMPACT_FILLS[i], WHITE_BORDER, INK, max_fs=8, icon=ic)
 ctrl = box(146, 13, 9, 10, "Controlling factors & mechanisms of the changes and impacts", NAVY, NAVY, "white", max_fs=7.5, bold=True)
 arrow((62, 22.5), (ix0 + 1 * (iw + 1.4), 18.2)); arrow((100, 22.5), (ix0 + 4 * (iw + 1.4), 18.2))
 arrow((139.2, 15), (141.3, 15))
 
-morph = box(62, 5, 42, 4.5, "Transformation of urban morphology", TEAL, TEAL, "white", max_fs=10, bold=True, icon="building")
-result = box(107, 5, 35, 4.5, "Result, Discussion and Data Interpretation", "white", TEAL, INK, max_fs=9, icon="document")
+morph = box(62, 5, 42, 4.5, "Transformation of urban morphology", OLIVE_TEAL, OLIVE_TEAL, "white", max_fs=10, bold=True, icon="building")
+result = box(107, 5, 35, 4.5, "Result, Discussion and Data Interpretation", CREAM, TEAL, INK, max_fs=9, icon="document")
 thesis = box(148, 5, 22, 4.5, "The Thesis Writing", NAVY, NAVY, "white", max_fs=10.5, bold=True)
 for i in range(6):
     cx = ix0 + i * (iw + 1.4)
