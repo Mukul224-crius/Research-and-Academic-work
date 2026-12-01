@@ -21,8 +21,8 @@ CREAM = "#F3EFE2"
 TEAL = "#2E6E8E"
 FONT = "DejaVu Sans"
 
-W, H = 180, 120.0
-fig, ax = plt.subplots(figsize=(46.8, 31.2), dpi=150)
+W, H = 180, 134.0
+fig, ax = plt.subplots(figsize=(46.8, 34.8), dpi=150)
 fig.patch.set_facecolor(BG)
 ax.set_facecolor(BG)
 ax.set_xlim(0, W)
@@ -41,7 +41,7 @@ def wrap_to_width(text, w, fontsize):
     max_chars = max(8, int(w / width_per_char))
     return textwrap.wrap(text, width=max_chars)
 
-def heading_box(x, y_top, w, color, title, bullets, title_size=17, body_size=12.5, min_h=0):
+def heading_box(x, y_top, w, color, title, bullets, title_size=23, body_size=16, min_h=0):
     pad = 1.6
     title_gap = (title_size / PT_PER_UNIT) * 1.3
     bullet_gap = (body_size / PT_PER_UNIT) * 1.32
@@ -67,7 +67,7 @@ def heading_box(x, y_top, w, color, title, bullets, title_size=17, body_size=12.
         ty -= bullet_gap
     return y_bottom
 
-def subhead(x, y_top, text, color, fontsize=15.5, w=None):
+def subhead(x, y_top, text, color, fontsize=21, w=None):
     lines = wrap_to_width(text, w, fontsize) if w else [text]
     gap = (fontsize / PT_PER_UNIT) * 1.28
     ty = y_top
@@ -76,7 +76,7 @@ def subhead(x, y_top, text, color, fontsize=15.5, w=None):
         ty -= gap
     return ty
 
-def para(x, y_top, w, text, fontsize=12, color=INK, bullet=False):
+def para(x, y_top, w, text, fontsize=16, color=INK, bullet=False):
     lines = wrap_to_width(text, w, fontsize)
     gap = (fontsize / PT_PER_UNIT) * 1.3
     ty = y_top
@@ -87,14 +87,14 @@ def para(x, y_top, w, text, fontsize=12, color=INK, bullet=False):
         ty -= gap
     return ty
 
-def eq(x, y_top, w, tex, caption, fontsize=13, h_factor=3.6):
+def eq(x, y_top, w, tex, caption, fontsize=17, h_factor=3.6):
     eq_h = (fontsize / PT_PER_UNIT) * h_factor
     ax.text(x + w / 2, y_top, tex, color=INK, fontsize=fontsize, ha="center", va="top")
     cap_y = y_top - eq_h
-    ax.text(x + w / 2, cap_y, caption, color=MUTED, fontsize=10, style="italic", ha="center", va="top", family=FONT)
+    ax.text(x + w / 2, cap_y, caption, color=MUTED, fontsize=13.5, style="italic", ha="center", va="top", family=FONT)
     return cap_y - (10 / PT_PER_UNIT) * 1.3 - 0.5
 
-def image_panel(x, y_top, w, img_path, caption, max_h=None, border=LINE, cap_fs=10.5):
+def image_panel(x, y_top, w, img_path, caption, max_h=None, border=LINE, cap_fs=14):
     img = mpimg.imread(img_path)
     ih, iw = img.shape[0], img.shape[1]
     h = w * (ih / iw)
@@ -118,30 +118,31 @@ def image_panel(x, y_top, w, img_path, caption, max_h=None, border=LINE, cap_fs=
 # ---------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------
-HEADER_H = 15.5
+HEADER_H = 19.0
+NAVY_H = 9.0
 header_y0 = H - HEADER_H
-ax.add_patch(Rectangle((0, header_y0 + 5.8), W, HEADER_H - 5.8, facecolor=CREAM, edgecolor="none", zorder=1))
-ax.add_patch(Rectangle((0, header_y0), W, 5.8, facecolor=NAVY, edgecolor="none", zorder=1))
+ax.add_patch(Rectangle((0, header_y0 + NAVY_H), W, HEADER_H - NAVY_H, facecolor=CREAM, edgecolor="none", zorder=1))
+ax.add_patch(Rectangle((0, header_y0), W, NAVY_H, facecolor=NAVY, edgecolor="none", zorder=1))
 
-ax.text(MARGIN, H - 1.8, "(Paper ID #1571358824)", color=INK, fontsize=10.5, weight="bold", ha="left", va="top", family=FONT)
+ax.text(MARGIN, H - 1.8, "(Paper ID #1571358824)", color=INK, fontsize=14, weight="bold", ha="left", va="top", family=FONT)
 ax.text(W / 2, H - 1.4, "2026 IEEE Asia-Pacific Conference on Geoscience, Electronics and Remote Sensing Technology (AGERS 2026)",
-        color=NAVY, fontsize=13.5, weight="bold", ha="center", va="top", family=FONT)
-ax.text(W - MARGIN, H - 1.8, "IEEE Conference No. #73408", color=MUTED, fontsize=9.5, ha="right", va="top",
+        color=NAVY, fontsize=18, weight="bold", ha="center", va="top", family=FONT)
+ax.text(W - MARGIN, H - 1.8, "IEEE Conference No. #73408", color=MUTED, fontsize=12.5, ha="right", va="top",
         style="italic", family=FONT)
-ax.text(W - MARGIN, H - 3.0, "[IEEE / AESS / ADGERS-2026 / MRRS / MAPIN logos]", color=MUTED, fontsize=8,
+ax.text(W - MARGIN, H - 3.0, "[IEEE / AESS / ADGERS-2026 / MRRS / MAPIN logos]", color=MUTED, fontsize=10.5,
         ha="right", va="top", style="italic", family=FONT)
 
 title_text = "Machine Learning-Based Urban Morphological Signature Mapping Using Open Building Footprints and\nUMAP Clustering: A Grid-Based Assessment in Bhopal City"
-ax.text(W / 2, header_y0 + 5.3, title_text, color="white", fontsize=18, weight="bold",
+ax.text(W / 2, header_y0 + 8.3, title_text, color="white", fontsize=24, weight="bold",
         ha="center", va="top", family=FONT, linespacing=1.3)
-ax.text(W / 2, header_y0 + 2.2,
+ax.text(W / 2, header_y0 + 4.2,
         "1. Mukul Maravi (research.mukul.maravi@igntu.ac.in | ORCID: 0009-0004-4960-9666)   •   "
         "2. Dr. Janki Prasad (janki.prasad@igntu.ac.in | ORCID: 0009-0003-8682-4405)   •   "
         "3. Bikash Das (IEEE Member) (ressch.bikash.das@igntu.ac.in | ORCID: 0009-0004-8767-7643)",
-        color="#D7E6F5", fontsize=9.5, ha="center", va="top", family=FONT)
-ax.text(W / 2, header_y0 + 0.6,
+        color="#D7E6F5", fontsize=12.5, ha="center", va="top", family=FONT)
+ax.text(W / 2, header_y0 + 2.8,
         "Department of Geography, Faculty of Earth Science, Indira Gandhi National Tribal University, Amarkantak, Madhya Pradesh, India – 484887",
-        color="#9FC3E8", fontsize=9, ha="center", va="top", family=FONT, style="italic")
+        color="#9FC3E8", fontsize=11.5, ha="center", va="top", family=FONT, style="italic")
 
 y_body_top = header_y0 - 1.8
 
@@ -157,40 +158,40 @@ CD_W = COL_W * 2 + GUTTER
 
 # ---- Column A: 1. Introduction, 2. Datasets & Methodology (text only) ----
 y = y_body_top
-y = subhead(A_X, y, "1. Introduction", TEAL, fontsize=16)
+y = subhead(A_X, y, "1. Introduction", TEAL, fontsize=20)
 y -= 0.6
 y = para(A_X, y, COL_W,
          "The central challenge is monitoring rapid, heterogeneous urban expansion in developing countries using "
-         "building-level data rather than coarse land-use/land-cover classification alone.", fontsize=11.5)
+         "building-level data rather than coarse land-use/land-cover classification alone.", fontsize=15)
 y -= 0.8
 y = para(A_X, y, COL_W,
          "Tier-II and Tier-III cities, such as Bhopal (the capital of Madhya Pradesh), remain understudied compared "
-         "to major metropolitan centers, despite experiencing sprawling, heterogeneous urban growth.", fontsize=11.5, bullet=True)
+         "to major metropolitan centers, despite experiencing sprawling, heterogeneous urban growth.", fontsize=15, bullet=True)
 y -= 0.3
 y = para(A_X, y, COL_W,
          "Study objective: develop a low-cost, repeatable machine-learning-based framework to identify and validate "
-         "urban morphological signatures within a 1 km analytical grid.", fontsize=11.5, bullet=True)
+         "urban morphological signatures within a 1 km analytical grid.", fontsize=15, bullet=True)
 
 y -= 1.8
-y = subhead(A_X, y, "2. Datasets & Methodology", TEAL, fontsize=16)
+y = subhead(A_X, y, "2. Datasets & Methodology", TEAL, fontsize=20)
 y -= 0.6
-y = para(A_X, y, COL_W, "Datasets", fontsize=12.5)
+y = para(A_X, y, COL_W, "Datasets", fontsize=16)
 y -= 0.2
-y = para(A_X, y, COL_W, "143,864 OBF structures (Open Building Footprints)", fontsize=11, bullet=True)
-y = para(A_X, y, COL_W, "World Settlement Footprint (WSF 2015)", fontsize=11, bullet=True)
+y = para(A_X, y, COL_W, "143,864 OBF structures (Open Building Footprints)", fontsize=14.5, bullet=True)
+y = para(A_X, y, COL_W, "World Settlement Footprint (WSF 2015)", fontsize=14.5, bullet=True)
 y -= 0.9
-y = para(A_X, y, COL_W, "Analytical Grid", fontsize=12.5)
+y = para(A_X, y, COL_W, "Analytical Grid", fontsize=16)
 y -= 0.2
 y = para(A_X, y, COL_W, "1 km × 1 km resolution (495 cells, 411 km² municipal extent, UTM Zone 43N)",
-         fontsize=11, bullet=True)
+         fontsize=14.5, bullet=True)
 y -= 0.9
-y = para(A_X, y, COL_W, "Field-Level GIS Calculations", fontsize=12.5)
+y = para(A_X, y, COL_W, "Field-Level GIS Calculations", fontsize=16)
 y -= 1.1
-y = eq(A_X, y, COL_W, r"$D_i=\dfrac{Built\mathrm{-}up\ area_i}{Grid\ cell\ area_i}\times100\%$", "Built-up density (Dᵢ)", fontsize=12.5, h_factor=4.2)
+y = eq(A_X, y, COL_W, r"$D_i=\dfrac{Built\mathrm{-}up\ area_i}{Grid\ cell\ area_i}\times100\%$", "Built-up density (Dᵢ)", fontsize=16, h_factor=4.0)
 y -= 0.4
-y = eq(A_X, y, COL_W, r"$UMI_i=\dfrac{OBF_{n,i}+bld_{n,i}+WSF_{n,i}}{3}$", "Urban Morphological Index (UMI)", fontsize=12, h_factor=4.4)
+y = eq(A_X, y, COL_W, r"$UMI_i=\dfrac{OBF_{n,i}+bld_{n,i}+WSF_{n,i}}{3}$", "Urban Morphological Index (UMI)", fontsize=15.5, h_factor=4.2)
 y -= 0.4
-y = eq(A_X, y, COL_W, r"$UMI_{w,i}=0.4\,OBF_{n,i}+0.4\,bld_{n,i}+0.2\,WSF_{n,i}$", "Weighted UMI (UMIᵥ)", fontsize=10.5)
+y = eq(A_X, y, COL_W, r"$UMI_{w,i}=0.4\,OBF_{n,i}+0.4\,bld_{n,i}+0.2\,WSF_{n,i}$", "Weighted UMI (UMIᵥ)", fontsize=14)
 colA_bottom = y
 
 # ---- Column B: Map 1, ML Pipeline & Validation (equations), Map 2 ----
@@ -198,21 +199,21 @@ y = y_body_top
 y = image_panel(B_X, y, COL_W, f"{ASSETS}/map1_data_grid.png",
                 "MAP 1: 1-km Analytical Grid, WSF Mask, & OBF", max_h=26)
 y -= 1.4
-y = para(B_X, y, COL_W, "ML Pipeline & Validation", fontsize=12.5)
+y = para(B_X, y, COL_W, "ML Pipeline & Validation", fontsize=16)
 y -= 0.2
-y = para(B_X, y, COL_W, "Standardization (z-scores)", fontsize=11, bullet=True)
+y = para(B_X, y, COL_W, "Standardization (z-scores)", fontsize=14.5, bullet=True)
 y -= 1.0
-y = eq(B_X, y, COL_W, r"$Z_{ij}=\dfrac{X_{ij}-\mu_j}{\sigma_j}$", "Eq. (12)", fontsize=12.5, h_factor=4.2)
+y = eq(B_X, y, COL_W, r"$Z_{ij}=\dfrac{X_{ij}-\mu_j}{\sigma_j}$", "Eq. (12)", fontsize=16, h_factor=4.0)
 y -= 0.3
-y = para(B_X, y, COL_W, "Dimensionality Reduction (UMAP: 15 neighbors, min_dist = 0.10); X(n×5) → Y(n×2)", fontsize=11, bullet=True)
+y = para(B_X, y, COL_W, "Dimensionality Reduction (UMAP: 15 neighbors, min_dist = 0.10); X(n×5) → Y(n×2)", fontsize=14.5, bullet=True)
 y -= 0.2
-y = para(B_X, y, COL_W, "Clustering (K-Means with k = 6)", fontsize=11, bullet=True)
+y = para(B_X, y, COL_W, "Clustering (K-Means with k = 6)", fontsize=14.5, bullet=True)
 y -= 1.0
-y = eq(B_X, y, COL_W, r"$\min\;\sum_{k=1}^{6}\sum_{x_i \in C_k}\Vert x_i-\mu_k\Vert^2$", "K-Means clustering objective", fontsize=12, h_factor=5.8)
+y = eq(B_X, y, COL_W, r"$\min\;\sum_{k=1}^{6}\sum_{x_i \in C_k}\Vert x_i-\mu_k\Vert^2$", "K-Means clustering objective", fontsize=15.5, h_factor=5.4)
 y -= 0.4
-y = para(B_X, y, COL_W, "Global Moran's I & Local LISA:", fontsize=11, bullet=True)
+y = para(B_X, y, COL_W, "Global Moran's I & Local LISA:", fontsize=14.5, bullet=True)
 y -= 1.0
-y = eq(B_X, y, COL_W, r"$I=\dfrac{n}{W}\cdot\dfrac{\sum_i\sum_j w_{ij}(x_i-\bar x)(x_j-\bar x)}{\sum_i(x_i-\bar x)^2}$", "Global Moran's I  (local Iᵢ = zᵢ Σⱼ wᵢⱼ zⱼ)", fontsize=10.5, h_factor=7.0)
+y = eq(B_X, y, COL_W, r"$I=\dfrac{n}{W}\cdot\dfrac{\sum_i\sum_j w_{ij}(x_i-\bar x)(x_j-\bar x)}{\sum_i(x_i-\bar x)^2}$", "Global Moran's I  (local Iᵢ = zᵢ Σⱼ wᵢⱼ zⱼ)", fontsize=14, h_factor=6.6)
 y -= 1.2
 y = image_panel(B_X, y, COL_W, f"{ASSETS}/map2_umap_scatter.png",
                 "MAP 2: UMAP Dimension 1 vs. Dimension 2 Scatter Plot", max_h=34)
@@ -220,36 +221,36 @@ colB_bottom = y
 
 # ---- Columns C+D (wide): 3. Results & Discussion ----
 y = y_body_top
-y = subhead(CD_X, y, "3. Results & Discussion", TEAL, fontsize=16)
+y = subhead(CD_X, y, "3. Results & Discussion", TEAL, fontsize=20)
 y -= 0.7
 sub_w = (CD_W - GUTTER) / 2
 C_X, D_X = CD_X, CD_X + sub_w + GUTTER
 
 yc = y
-yc = para(C_X, yc, sub_w, "Numerical Cluster Profiles", fontsize=12.5)
+yc = para(C_X, yc, sub_w, "Numerical Cluster Profiles", fontsize=16)
 yc -= 0.2
-yc = para(C_X, yc, sub_w, "Cluster 2 (Urban Core): 962.3 buildings/cell, 0.32 density", fontsize=11, bullet=True)
-yc = para(C_X, yc, sub_w, "Cluster 5 (Compact Urban Fabric): largest mean footprint (417 m²), most variable (SD 736 m²)", fontsize=11, bullet=True)
+yc = para(C_X, yc, sub_w, "Cluster 2 (Urban Core): 962.3 buildings/cell, 0.32 density", fontsize=14.5, bullet=True)
+yc = para(C_X, yc, sub_w, "Cluster 5 (Compact Urban Fabric): largest mean footprint (417 m²), most variable (SD 736 m²)", fontsize=14.5, bullet=True)
 yc -= 0.8
-yc = para(C_X, yc, sub_w, "Cluster Validity & Validation", fontsize=12.5)
+yc = para(C_X, yc, sub_w, "Cluster Validity & Validation", fontsize=16)
 yc -= 0.2
-yc = para(C_X, yc, sub_w, "Silhouette Score: 0.567 (UMAP space) vs. 0.229 (raw indicator space) — the lower raw-space score highlights a limitation of the embedding-based approach", fontsize=11, bullet=True)
-yc = para(C_X, yc, sub_w, "k-scan analysis: k=6 selected for morphological interpretability, despite k=9/k=10 having marginally higher silhouette scores", fontsize=11, bullet=True)
+yc = para(C_X, yc, sub_w, "Silhouette Score: 0.567 (UMAP space) vs. 0.229 (raw indicator space) — the lower raw-space score highlights a limitation of the embedding-based approach", fontsize=14.5, bullet=True)
+yc = para(C_X, yc, sub_w, "k-scan analysis: k=6 selected for morphological interpretability, despite k=9/k=10 having marginally higher silhouette scores", fontsize=14.5, bullet=True)
 
 yd = y
-yd = para(D_X, yd, sub_w, "Spatial Autocorrelation", fontsize=12.5)
+yd = para(D_X, yd, sub_w, "Spatial Autocorrelation", fontsize=16)
 yd -= 0.2
-yd = para(D_X, yd, sub_w, "Global Moran's I = 0.4324 (Z = 12.05, p = 0.001)", fontsize=11, bullet=True)
-yd = para(D_X, yd, sub_w, "62.5% overlap between the Urban Core cluster and the Local Moran's I High-High cluster, confirming a non-random, concentric structure", fontsize=11, bullet=True)
+yd = para(D_X, yd, sub_w, "Global Moran's I = 0.4324 (Z = 12.05, p = 0.001)", fontsize=14.5, bullet=True)
+yd = para(D_X, yd, sub_w, "62.5% overlap between the Urban Core cluster and the Local Moran's I High-High cluster, confirming a non-random, concentric structure", fontsize=14.5, bullet=True)
 yd -= 0.8
-yd = para(D_X, yd, sub_w, "Discussion", fontsize=12.5)
+yd = para(D_X, yd, sub_w, "Discussion", fontsize=16)
 yd -= 0.2
-yd = para(D_X, yd, sub_w, "Limitations include the cross-sectional design, possible ecological fallacy at the grid-cell level, and one unverified source expression (UMIᵥ weighting)", fontsize=11, bullet=True)
+yd = para(D_X, yd, sub_w, "Limitations include the cross-sectional design, possible ecological fallacy at the grid-cell level, and one unverified source expression (UMIᵥ weighting)", fontsize=14.5, bullet=True)
 
 y = min(yc, yd) - 1.3
 y = image_panel(CD_X, y, CD_W, f"{ASSETS}/map3_cluster_profiles.png",
                 "MAP 3: Cluster Profiles Dashboard (Mean Building Count, Density, Mean/Max/SD Footprint Area, Cell Count)",
-                max_h=34, cap_fs=11)
+                max_h=34, cap_fs=14.5)
 y -= 1.4
 y4 = image_panel(C_X, y, sub_w, f"{ASSETS}/map4_lisa.png",
                   "MAP 4: Local Moran's I (LISA) Cluster Map (High-High, Low-Low)", max_h=26)
@@ -271,7 +272,7 @@ yL = heading_box(MARGIN, y, half_w, NAVY, "4. Conclusion", [
     "A strong global Moran's I (I = 0.4324, p = 0.001) and a 62.5% spatial overlap between the UMAP-space Urban "
     "Core cluster and the LISA High-High hotspot, confirming a non-random, concentric structure, provide planners "
     "with a quantitative tool for tracking rapid physical growth where traditional GIS maps are outdated.",
-], title_size=16, body_size=11.5)
+], title_size=21, body_size=15)
 
 refs = [
     "[1] W. C. Jochem et al., \"Classifying settlement types from multi-scale spatial patterns of building footprints,\" Environ. Plan. B: Urban Anal. City Sci., vol. 48, no. 5, pp. 1161–1179, 2021.",
@@ -280,11 +281,11 @@ refs = [
     "[4] M. Marconcini et al., \"Outlining where humans live: the World Settlement Footprint 2015,\" Sci. Data, vol. 7, 242, 2020.",
 ]
 rx0 = MARGIN + half_w + GUTTER
-ax.text(rx0, y, "5. References", color=NAVY, fontsize=16, weight="bold", ha="left", va="top", family=FONT)
-ty = y - (16 / PT_PER_UNIT) * 1.3 - 0.7
+ax.text(rx0, y, "5. References", color=NAVY, fontsize=21, weight="bold", ha="left", va="top", family=FONT)
+ty = y - (21 / PT_PER_UNIT) * 1.3 - 0.7
 for r in refs:
-    for i, ln in enumerate(wrap_to_width(r, half_w, 10.5)):
-        ax.text(rx0, ty, ln, color=INK, fontsize=10.5, ha="left", va="top", family=FONT)
+    for i, ln in enumerate(wrap_to_width(r, half_w, 14)):
+        ax.text(rx0, ty, ln, color=INK, fontsize=14, ha="left", va="top", family=FONT)
         ty -= 1.45
     ty -= 0.35
 yR = ty
