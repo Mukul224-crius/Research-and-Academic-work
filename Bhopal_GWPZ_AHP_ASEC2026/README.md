@@ -18,9 +18,28 @@ Assessment of Bhopal City, India. Authors: Mukul Maravi, Janki Prasad and Bikash
 Rebuild (from this folder): `python3 scripts/build_uwpz_dashboard.py && python3 scripts/build_paper.py`.
 Equations only render in a LibreOffice PDF preview when `libreoffice-math` is installed. Word always shows them.
 
-## Figure placeholders (paste QGIS maps here, ≥300 dpi)
-Fig 1 methodology flowchart · Fig 2 study area · Fig 3 six thematic layers · Fig 4 six reclassified layers ·
-Fig 5 final GWPZ map · Fig 7 validation (wells on map + depth vs class). Fig 6 = dashboard (already inserted).
+## Figures
+| Fig | Content | Status |
+|---|---|---|
+| 1 | Methodology flowchart | placeholder (from poster) |
+| 2 | Contour, monitoring stations + river, hill-shade | author map (`figures/maps/`) |
+| 3 | Depth to water by period, 15 locations, 2022 | built from data (`scripts/build_water_level_figure.py`) |
+| 4 | Reclassified aquifer type and thickness | author map |
+| 5 | Reclassified DEM/drainage/rainfall/slope + final GWPZ map | author map |
+| 6 | Analytical dashboard (UWPZ.xlsx) | built from data |
+| 7 | Validation (wells on GWPZ map; depth vs class) | placeholder |
+
+The author maps are 2000 × 1414 px (≈275 dpi at full page width). Re-export them from QGIS at 300 dpi or more for the final version.
+
+## Groundwater-level observations used (15 locations inside the city)
+`data/derived_water_levels_15_locations_2022.csv` (Table 4 in the paper):
+- January 2022: all 15 locations, 16 readings (L08 has two: 2.8 and 1.8). Mean 3.54 m bgl.
+- Pre-monsoon 2022: 7 locations. Mean 3.56 m. Every paired well is deeper than in January, by 0.31–2.51 m (mean 1.31 m).
+- November 2022: 2 locations (Chichli 6.12, Misrod 3.28).
+- Total: 25 observations, not the 36 quoted in the abstract.
+- Not used: the August 2019 sheet (other year, mostly outside the city) and the November 2022 WRIS sheet (district-wide, no coordinates).
+- `data/Bhopal_GW_Quality_Monitoring_Stations_Preliminary_Coordinates.csv`: 19 water-quality stations in 4 corridors.
+  The coordinates were approximately digitised and the file holds no measurements, so it is kept for future work and is not used in the paper.
 
 ## Verified numbers (from data files)
 - GWPZ (30 m, 900 m² per pixel): VL 8,426 px / 7.58 km²; L 63,707 / 57.34; M 116,451 / 104.81; H 122,707 / 110.44;
@@ -44,4 +63,9 @@ Fig 5 final GWPZ map · Fig 7 validation (wells on map + depth vs class). Fig 6 
    (2.8 m and 1.8 m) at the same coordinate (23.21389, 77.475).
 7. Author block: Mukul's ORCID differs between the cover letter (0009-0004-8767-7643) and the author list
    (0009-0004-4960-9666). The cover-letter ID also appears as Bikash Das's ORCID. Bikash's e-mail `ressch.` may be a typo.
+9. **Maps vs. method.** Map 2 shows only DEM/drainage/rainfall/slope beside the GWPZ map. Its pattern follows the
+   drainage buffers, and the ≈1 km aquifer/thickness blocks are not visible. This suggests the 4-criterion weights (point 1)
+   were the ones actually used.
+10. Map typos and fixes: "Potenstial" (map 2 title) and "Lagends" (map 3) need correcting. Map 1 has no scale bar. Map 1 credits CGWB
+    monitoring data while the text cites Bhuvan-UWIS. Map 1 confirms the DEM is SRTM, and map 3 confirms QGIS 3.44; both are now in the paper.
 8. QGIS band statistics for the DEM include 0-valued background (valid = 100 %), so the DEM class mean (2.11) is not used.

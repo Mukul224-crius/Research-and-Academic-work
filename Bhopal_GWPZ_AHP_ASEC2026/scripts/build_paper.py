@@ -23,6 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE = ROOT / "template" / "applsci-template.docx"
 OUT = ROOT / "Bhopal_GWPZ_AHP_ASEC2026_FullPaper_DRAFT.docx"
 DASH = ROOT / "figures" / "Fig_UWPZ_analytical_dashboard.png"
+MAP_TERRAIN = ROOT / "figures" / "maps" / "Fig_terrain_contour_stations_hillshade.png"
+MAP_SURFACE_GWPZ = ROOT / "figures" / "maps" / "Fig_reclassified_surface_layers_and_GWPZ.png"
+MAP_AQUIFER = ROOT / "figures" / "maps" / "Fig_reclassified_aquifer_thickness.png"
 
 W = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
      'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" '
@@ -53,7 +56,8 @@ REFS = {
     "pinto": "Pinto, D.; Shrestha, S.; Babel, M.S.; Ninsawat, S. Delineation of groundwater potential zones in the Comoro watershed, Timor Leste using GIS, remote sensing and analytic hierarchy process (AHP) technique. <i>Appl. Water Sci.</i> <b>2017</b>, <i>7</i>, 503–519. https://doi.org/10.1007/s13201-015-0270-6.",
     "wris": "India-WRIS. Water Resources Information System of India; National Water Informatics Centre, Ministry of Jal Shakti, Government of India. Available online: https://indiawris.gov.in (accessed on [[day month year]]).",
     "uwis": "National Remote Sensing Centre (NRSC), ISRO. Urban Water Body Information System (UWIS), Bhuvan Geoportal. Available online: https://bhuvan-app3.nrsc.gov.in/jjm_ver2/ (accessed on [[day month year]]).",
-    "qgis": "QGIS Development Team. <i>QGIS Geographic Information System</i>, version [[x.xx]]; Open Source Geospatial Foundation Project. Available online: https://qgis.org (accessed on [[day month year]]).",
+    "farr": "Farr, T.G.; Rosen, P.A.; Caro, E.; Crippen, R.; Duren, R.; Hensley, S.; Kobrick, M.; Paller, M.; Rodriguez, E.; Roth, L.; et al. The Shuttle Radar Topography Mission. <i>Rev. Geophys.</i> <b>2007</b>, <i>45</i>, RG2004. https://doi.org/10.1029/2005RG000183.",
+    "qgis": "QGIS Development Team. <i>QGIS Geographic Information System</i>, version 3.44; Open Source Geospatial Foundation Project. Available online: https://qgis.org (accessed on [[day month year]]).",
 }
 ORDER = []
 
@@ -341,7 +345,7 @@ txt_noind("The workflow comprised five stages (Figure 1 is reserved for the auth
           "poster): (i) data acquisition, (ii) preparation of thematic layers, (iii) clipping to the study area, "
           "(iv) reclassification to a common five-class suitability scale, and (v) AHP weighting and weighted overlay, "
           "followed by an independent check against observed groundwater levels. All processing was performed in QGIS "
-          "{@qgis} [[AUTHOR: version]], in the WGS 84 / UTM Zone 43N projected coordinate system "
+          "{@qgis} version 3.44, in the WGS 84 / UTM Zone 43N projected coordinate system "
           "[[AUTHOR: confirm EPSG:32643]].")
 map_placeholder("Methodology flowchart (from poster)",
                 "Data acquisition → thematic layers → clip → reclassify → AHP weights → raster calculator → GWPZ → validation")
@@ -351,14 +355,18 @@ C["fig_flow"] = FIG[0]
 
 h2("2.1. Study Area")
 txt("The study area is the urban area of Bhopal city (approximately centred on 23.25° N, 77.41° E) in central India "
-    "(Figure 2). After clipping and the removal of background pixels (Section 2.4), the valid analysis area of the final "
+    "(Figure 2). The hill-shade and contours show a broadly gentle surface interrupted by a ridge-and-scarp belt that "
+    "runs through the centre of the city and along its south-western margin, while the river network drains mainly "
+    "towards the south and south-east. After clipping and the removal of background pixels (Section 2.4), the valid analysis area of the final "
     "groundwater-potential raster is 408.25 km^2^, close to the ≈416 km^2^ reported by CGWB for the Bhopal urban "
     "agglomerate {@naquim}. [[AUTHOR: state the exact boundary used — dataset name, provider, version/date — e.g., "
     "Bhopal Municipal Corporation ward boundary; add elevation range, climate, mean annual rainfall and the main lakes]]")
-map_placeholder("Study area map",
-                "(a) India and Madhya Pradesh inset; (b) Bhopal district; (c) Bhopal city boundary with groundwater-monitoring locations")
-caption("Location of the study area: (a) India and Madhya Pradesh; (b) Bhopal district; (c) Bhopal city boundary "
-        "used for clipping, with the groundwater-level monitoring locations used for evaluation.")
+image_figure(MAP_TERRAIN)
+caption("Study area and terrain context of Bhopal city: contour lines derived from the SRTM DEM (top left); groundwater-"
+        "level monitoring stations used for evaluation (January, pre-monsoon and November 2022) and the river network "
+        "(top right); and hill-shade derived from the SRTM DEM (bottom left; shading values 110–233). The blue outline "
+        "is the city boundary used for clipping. [[AUTHOR: add a scale bar and, if possible, an India/Madhya Pradesh "
+        "locator inset to this map]]")
 C["fig_study"] = FIG[0]
 
 h2("2.2. Data Acquisition")
@@ -367,12 +375,13 @@ txt("All inputs were obtained from authentic, publicly accessible government or 
     "System of India (India-WRIS) {@wris}. Independent groundwater-level observations, expressed as depth to water in "
     "metres below ground level (m bgl), were compiled from the Urban Water Information System (UWIS) of the Bhuvan "
     "geoportal operated by NRSC–ISRO {@uwis} for January 2022, the 2022 pre-monsoon season (May) and November 2022 "
-    "[[AUTHOR: confirm source of the Nov-2022 records — the workbook sheet is labelled ‘Nov_2022_WRIS’]]. Contours and "
-    "a hill-shade derived from the DEM were used only for terrain interpretation and visual quality control, not as "
+    "[[AUTHOR: the map credits ‘CGWB groundwater monitoring data (2022)’ and the workbook sheet is labelled "
+    "‘Nov_2022_WRIS’ — state the provider and the portal consistently]]. Terrain was represented by the Shuttle Radar "
+    "Topography Mission (SRTM) DEM {@farr}. Contours and a hill-shade derived from the DEM (Figure 2) were used only for terrain interpretation and visual quality control, not as "
     "weighted criteria.")
 table("Datasets, sources and derived thematic layers.",
       ["Dataset", "Source", "Native format / resolution", "Derived layer"],
-      [["Digital Elevation Model", "[[AUTHOR: e.g., SRTM / CartoDEM, version]]", "Raster, [[30 m?]]", "Elevation (DEM); slope; drainage"],
+      [["Digital Elevation Model", "SRTM {@farr} [[AUTHOR: version, e.g., 1 arc-second]]", "Raster; 30 m analysis grid", "Elevation (DEM); slope; drainage"],
        ["Drainage network", "[[AUTHOR: derived from DEM in QGIS, or WRIS vector]]", "Vector / raster", "Distance to drainage"],
        ["Rainfall", "[[AUTHOR: e.g., IMD gridded / CHIRPS, period]]", "[[grid / stations]]", "Annual rainfall surface"],
        ["Aquifer type", "India-WRIS {@wris}", "Vector; analysed on ≈1.02 km cells", "Aquifer suitability class"],
@@ -458,7 +467,7 @@ table("Pairwise comparison matrix of the six criteria and the resulting AHP weig
              "eigenvector of the matrix as recorded in the authors’ worksheet (the RNF–THK judgement was entered as "
              "0.3 ≈ 1/3). [[AUTHOR CHECK: the worksheet also lists a separate four-criterion weight set (DRN 0.49, "
              "SLP 0.25, DEM 0.13, RNF 0.13) that does not follow from this matrix and omits the two aquifer layers. "
-             "Confirm which weights were typed into the Raster Calculator and keep Table 3/Eq. 6 consistent with it. "
+             "Confirm which weights were typed into the Raster Calculator and keep Table 3/Eq. 6 consistent with it. Note that the GWPZ map figure displays only the four surface criteria beside it, and the ≈1 km aquifer/thickness blocks are not visible in the GWPZ pattern. "
              "Also confirm that ‘DEP’ in the worksheet denotes the aquifer-type layer.]]")
 C["tab_ahp"] = TBL[0]
 
@@ -500,36 +509,66 @@ txt_noind("where *y*~k~ is the observed and *ŷ*~k~ the regression-predicted dep
           "the number of observations. Class-wise mean depths to water were also compared. Because this comparison uses "
           "a single, non-probabilistic set of monitoring wells, it is treated as a consistency check of the zonation "
           "against field evidence, not as a classification-accuracy assessment.")
-txt("The evaluation data set comprises 36 observations from 15 monitoring locations inside the study area "
-    "[[AUTHOR: reconcile — the ‘Bhopal_2022_Water_Level_layer’ file holds 16 records (7 January, 7 pre-monsoon, "
-    "2 November 2022) at 15 distinct locations; list how the 36 observations were assembled]].")
+import csv as _csv
+_wl = list(_csv.DictReader(open(ROOT / "data" / "derived_water_levels_15_locations_2022.csv")))
+txt("The groundwater-level observations come from 15 monitoring locations inside the city boundary (Figure 2), "
+    "mostly dug wells labelled ‘Bhopal Urban’ in the source records, plus wells at Ahmedpur and Chichli and the Misrod "
+    "deep bore-well piezometer. Three 2022 periods are available (Table "
+    f"{TBL[0] + 1}; Figure {FIG[0] + 1}). January 2022 values exist for all 15 locations (16 readings, because one "
+    "location carries two different readings, 2.8 and 1.8 m bgl). The pre-monsoon (May) 2022 values cover 7 locations, "
+    "and November 2022 values cover 2 (Chichli and Misrod). January values were taken from the January sheet of the "
+    "groundwater workbook and matched to the locations by their exact coordinates. Mean depth to water was 3.54 m bgl in "
+    "January (range 1.00–7.90 m; n = 16), 3.56 m bgl in the pre-monsoon season (1.51–5.11 m; n = 7) and 4.70 m bgl in "
+    "November (n = 2). At all seven wells observed in both January and the pre-monsoon season, the water table was deeper "
+    "before the monsoon, by 0.31–2.51 m (mean 1.31 m). This is consistent with dry-season abstraction and the absence of "
+    "recharge between January and May. The district-wide records outside the city (the 2019 August sheet and the November "
+    "2022 India-WRIS sheet, which has no coordinates) were not used. "
+    "[[AUTHOR: these files give 25 observations (16 + 7 + 2), not the 36 quoted in the abstract — confirm the count used "
+    "for the validation statistics; also check the Chichli November value (6.12 m), which is identical to the Berasia "
+    "value in the November sheet and deeper than its pre-monsoon value]]")
+table("Groundwater-level observations (depth to water, m bgl) at the 15 monitoring locations inside Bhopal city, 2022.",
+      ["ID", "Station", "Lat. (°N)", "Long. (°E)", "Jan. 2022", "Pre-monsoon 2022", "Nov. 2022"],
+      [[r["Loc"], r["Station"], r["Latitude"], r["Longitude"], r["Jan_2022"] or "—",
+        r["PreMonsoon_2022"] or "—", r["Nov_2022"] or "—"] for r in _wl],
+      widths=[480, 1250, 1300, 1300, 1050, 1327, 1150],
+      footer="L08 has two January readings in the source sheet. Missing values (—) indicate no observation in that "
+             "period. Sources: authors’ 2022 water-level layer and the January sheet of the groundwater workbook.")
+C["tab_wl"] = TBL[0]
+image_figure(ROOT / "figures" / "Fig_water_levels_2022_by_period.png")
+caption("Observed depth to groundwater at the 15 monitoring locations in January, pre-monsoon (May) and November 2022. "
+        "Dots are individual observations (jittered horizontally only), black bars are period means, and grey lines join "
+        "the same location across periods. The depth axis increases downward.")
+C["fig_wl"] = FIG[0]
 
 # ---------------- 3. Results
 h1("3. Results")
 h2("3.1. Thematic Layers")
-txt(f"The six input layers and their reclassified versions are shown in Figures {FIG[0] + 1} and {FIG[0] + 2}. "
-    "Summary statistics of the reclassified layers (Figure 6d) show that slope is the most uniformly favourable "
+txt(f"The reclassified hydrogeological layers are mapped in Figure {FIG[0] + 1} and the four reclassified surface "
+    f"layers in Figure {FIG[0] + 2} (left panels). In the elevation layer, the lower terrain of the south and east is "
+    "rated very high, whereas the higher ground of the centre and north-west is rated moderate to low, with isolated "
+    "very-low hill tops. The distance-to-drainage layer forms continuous high-to-very-high corridors along the channel "
+    "network. The rainfall layer is coarse and blocky, reflecting the resolution of the source grid; it rates the north "
+    "and north-east higher and the west lower. The slope layer is predominantly very high (gentle slopes), with low and "
+    "very-low classes confined to the central and south-western scarps. "
+    f"Summary statistics of the reclassified layers (Figure {FIG[0] + 3}d) show that slope is the most uniformly favourable "
     "criterion (mean class 4.58 ± 0.71), consistent with the generally gentle relief of the city, whereas aquifer "
     "thickness is the least favourable (2.69 ± 0.97); distance to drainage (3.46 ± 1.13) and rainfall (2.90 ± 0.79) "
     "occupy intermediate positions. These means and standard deviations describe the distribution of the ordinal 1–5 "
     "codes rather than physical slope, thickness or rainfall values; they are used here only to compare how favourable "
     "each criterion is across the city, and the same caveat applies to the class-code statistics reported later.")
-map_placeholder("Thematic input layers (6 panels)",
-                "(a) Elevation (DEM); (b) slope; (c) distance to drainage; (d) rainfall; (e) aquifer type; (f) aquifer thickness",
-                height_in=4.6)
-caption("Thematic input layers for Bhopal city: (a) elevation (DEM); (b) slope (°); (c) distance to drainage (m); "
-        "(d) mean annual rainfall (mm); (e) aquifer type; (f) aquifer thickness (m).")
-C["fig_layers"] = FIG[0]
-map_placeholder("Reclassified layers (6 panels)",
-                "(a)–(f) same order as the previous figure, each on the 1 (very low) – 5 (very high) scale",
-                height_in=4.6)
-caption("Reclassified thematic layers on the common five-class suitability scale (1 = very low, 5 = very high): "
-        "(a) elevation; (b) slope; (c) distance to drainage; (d) rainfall; (e) aquifer type; (f) aquifer thickness.")
-C["fig_reclass"] = FIG[0]
-txt(f"The two hydrogeological layers differ markedly (Table {TBL[0] + 1}). Aquifer-type classes 4–5 occupy 81.68% of "
+txt(f"The two hydrogeological layers differ markedly (Figure {FIG[0] + 1}; Table {TBL[0] + 1}). Aquifer-type classes 4–5 occupy 81.68% of "
     "the valid aquifer area, indicating that most of the city is underlain by aquifer units rated as favourable, whereas "
     "thickness classes 4–5 account for only 18.78%, with classes 2–3 dominating (74.11%). Thus, favourable aquifer "
-    "material is widespread, but thick saturated sections are confined to a limited part of the city.")
+    "material is widespread, but thick saturated sections are confined to a limited part of the city. Spatially, the "
+    "aquifer-type layer is least favourable along the western margin and most favourable in the north and in a large "
+    "block in the south-centre, whereas the thickness layer is most favourable in the south-west and least favourable "
+    "in the north and in a block in the south-east, so the two layers are partly complementary rather than redundant. "
+    "Both maps show the ≈1 km cell structure of the source data.")
+image_figure(MAP_AQUIFER)
+caption("Reclassified hydrogeological layers of Bhopal city on the five-class scale (1 = very low, 5 = very high "
+        "groundwater potential): aquifer type (left) and aquifer thickness (right), derived from India-WRIS aquifer data "
+        "and processed in QGIS 3.44. The blocky pattern reflects the ≈1 km cells of the source data.")
+C["fig_aq"] = FIG[0]
 table("Area distribution of the reclassified hydrogeological layers (≈1.02 km cells; valid cells only).",
       ["Class", "Aquifer type: area (km²)", "Aquifer type: share (%)", "Thickness: area (km²)", "Thickness: share (%)"],
       [["1", "10.43", "2.54", "29.21", "7.11"],
@@ -544,15 +583,22 @@ table("Area distribution of the reclassified hydrogeological layers (≈1.02 km 
 C["tab_aq"] = TBL[0]
 
 h2("3.2. Groundwater Potential Zones")
-txt(f"The final groundwater-potential map (Figure {FIG[0] + 1}) and its area statistics (Table {TBL[0] + 1}; "
+txt(f"The final groundwater-potential map (Figure {FIG[0] + 1}, right) and its area statistics (Table {TBL[0] + 1}; "
     f"Figure {FIG[0] + 2}) show that potential is generally favourable across the city. The very high zone is the largest "
     "class, covering 128.09 km^2^ (31.37%), followed by the high (110.44 km^2^; 27.05%) and moderate (104.81 km^2^; "
     "25.67%) zones. Together, the high and very high zones account for 58.43% (238.52 km^2^) of the valid area, whereas "
     "the low and very low zones cover 15.90% (64.92 km^2^), of which the very low class occupies only 7.58 km^2^ (1.86%). "
-    "The mean of the GWPZ class codes is 3.72 ± 1.11 [[AUTHOR: describe the spatial pattern from your map — where the "
-    "very high / very low zones lie relative to drainage, lakes, terrain and urban core]].")
-map_placeholder("Final groundwater potential zone (GWPZ) map", "Five classes, very low → very high; north arrow, scale bar, legend, grid")
-caption("Groundwater potential zones of Bhopal city derived from the AHP–GIS weighted overlay.")
+    "The mean of the GWPZ class codes is 3.72 ± 1.11.")
+txt("Spatially, the very high zone forms elongated, continuous belts that follow the drainage corridors, most "
+    "extensively in the north, east and south-east of the city and along a west–east band in the west-centre. The low "
+    "zone dominates the western part of the city, where the rainfall layer is least favourable, and a central tract "
+    "that coincides with the ridge-and-scarp belt visible in the hill-shade (Figure 2). Very-low cells are scattered as "
+    "narrow strips along these central and south-western scarps and as small patches on the western and south-western "
+    "margins. Moderate and high classes occupy the transitional areas between drainage corridors.")
+image_figure(MAP_SURFACE_GWPZ)
+caption("AHP–GIS delineation of groundwater potential zones in Bhopal city. Left: reclassified surface criteria—"
+        "elevation (DEM), distance to drainage, rainfall and slope—on the five-class scale (red = very low, dark green = "
+        "very high). Right: final groundwater potential zones (very low to very high), with north arrow and scale bar.")
 C["fig_gwpz"] = FIG[0]
 table("Area statistics of the groundwater potential zones (30 m cells; 0-valued background excluded).",
       ["GWPZ class", "Raster value", "Pixel count", "Area (km²)", "Share of valid area (%)"],
@@ -585,7 +631,7 @@ txt(f"The GWPZ classes show the expected negative association with observed dept
     "the small sample, the mixing of seasons and the influence of local pumping on urban water levels (Section 4).")
 table("Statistical evaluation of the GWPZ classes against observed depth to groundwater.",
       ["Metric", "Value", "Interpretation"],
-      [["Observations / locations", "36 / 15", "Jan., pre-monsoon (May) and Nov. 2022"],
+      [["Observations / locations", "36 / 15 [[confirm; files hold 25]]", "Jan., pre-monsoon (May) and Nov. 2022"],
        ["Pearson’s *r*", "−0.328", "Negative linear association"],
        ["Spearman’s ρ (*p*-value)", "−0.401 (0.015)", "Significant monotonic association"],
        ["*R*^2^ (linear regression)", "0.107", "≈11% of variance explained"],
