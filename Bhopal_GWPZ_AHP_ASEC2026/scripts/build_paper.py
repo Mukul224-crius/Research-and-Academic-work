@@ -57,6 +57,10 @@ REFS = {
     "wris": "India-WRIS. Water Resources Information System of India; National Water Informatics Centre, Ministry of Jal Shakti, Government of India. Available online: https://indiawris.gov.in (accessed on [[day month year]]).",
     "uwis": "National Remote Sensing Centre (NRSC), ISRO. Urban Water Body Information System (UWIS), Bhuvan Geoportal. Available online: https://bhuvan-app3.nrsc.gov.in/jjm_ver2/ (accessed on [[day month year]]).",
     "farr": "Farr, T.G.; Rosen, P.A.; Caro, E.; Crippen, R.; Duren, R.; Hensley, S.; Kobrick, M.; Paller, M.; Rodriguez, E.; Roth, L.; et al. The Shuttle Radar Topography Mission. <i>Rev. Geophys.</i> <b>2007</b>, <i>45</i>, RG2004. https://doi.org/10.1029/2005RG000183.",
+    "murmu": "Murmu, P.; Kumar, M.; Lal, D.; Sonker, I.; Singh, S.K. Delineation of groundwater potential zones using geospatial techniques and analytical hierarchy process in Dumka district, Jharkhand, India. <i>Groundw. Sustain. Dev.</i> <b>2019</b>, <i>9</i>, 100239. https://doi.org/10.1016/j.gsd.2019.100239.",
+    "doke": "Doke, A.B.; Zolekar, R.B.; Patel, H.; Das, S. Geospatial mapping of groundwater potential zones using multi-criteria decision-making AHP approach in a hardrock basaltic terrain in India. <i>Ecol. Indic.</i> <b>2021</b>, <i>127</i>, 107685. https://doi.org/10.1016/j.ecolind.2021.107685.",
+    "ghosh": "Ghosh, A.; Adhikary, P.P.; Bera, B.; Bhunia, G.S.; Shit, P.K. Assessment of groundwater potential zone using MCDA and AHP techniques: Case study from a tropical river basin of India. <i>Appl. Water Sci.</i> <b>2022</b>, <i>12</i>, 37. https://doi.org/10.1007/s13201-021-01548-5.",
+    "gee": "Gorelick, N.; Hancher, M.; Dixon, M.; Ilyushchenko, S.; Thau, D.; Moore, R. Google Earth Engine: Planetary-scale geospatial analysis for everyone. <i>Remote Sens. Environ.</i> <b>2017</b>, <i>202</i>, 18–27. https://doi.org/10.1016/j.rse.2017.06.031.",
     "qgis": "QGIS Development Team. <i>QGIS Geographic Information System</i>, version 3.44; Open Source Geospatial Foundation Project. Available online: https://qgis.org (accessed on [[day month year]]).",
 }
 ORDER = []
@@ -319,7 +323,7 @@ txt("Groundwater potential zone (GWPZ) mapping addresses this need by combining 
     "{@saaty77,saaty80} remains the most widely applied, because it converts expert pairwise judgements into "
     "explicit, reproducible criterion weights and provides a consistency check on those judgements {@malczewski}. "
     "AHP–GIS approaches have been applied to semi-arid, hard-rock, mining-affected and tropical river-basin settings "
-    "in India and elsewhere {@machiwal,rahmati,kumar,arulbalaji,pinto}. A recurring weakness in this literature, "
+    "in India and elsewhere {@machiwal,rahmati,kumar,arulbalaji,pinto,murmu,doke,ghosh}. A recurring weakness in this literature, "
     "however, is validation: many studies stop at the classified map, or compare it with a small number of well yields, "
     "and few urban applications test the zonation against independently observed groundwater levels {@diaz}.")
 txt("Bhopal, the capital of Madhya Pradesh in central India, is a rapidly growing city whose water supply relies on "
@@ -332,25 +336,26 @@ txt("Bhopal, the capital of Madhya Pradesh in central India, is a rapidly growin
     "knowledge, been reported. [[AUTHOR: add 1–2 sentences on Bhopal’s geology (e.g., Deccan Trap basalt / Vindhyan "
     "sandstone units) and current water-supply mix, citing the CGWB report]]")
 add(P("MDPI35textbeforelist", "Against this background, the objectives of this study are:"))
-add(P("MDPI37itemize", "to prepare six standardised thematic layers—elevation (DEM), slope, distance to drainage, "
-      "rainfall, aquifer type and aquifer thickness—from authentic public sources for Bhopal city;"))
-add(P("MDPI37itemize", "to derive criterion weights with the AHP and integrate the reclassified layers through a "
+add(P("MDPI37itemize", "to prepare standardised thematic layers for Bhopal city from authentic public sources—four "
+      "weighted criteria (distance to drainage, slope, elevation and rainfall) and two supporting hydrogeological "
+      "layers (aquifer type and aquifer thickness);"))
+add(P("MDPI37itemize", "to derive criterion weights with the AHP and integrate the four reclassified criteria through a "
       "weighted overlay (raster calculation) in QGIS to delineate five groundwater-potential zones; and"))
 add(P("MDPI37itemize", "to evaluate the resulting zonation against independent groundwater-level observations from "
       "urban monitoring wells, and to discuss its use for recharge prioritisation and urban groundwater planning."))
 
 # ---------------- 2. Materials and Methods
 h1("2. Materials and Methods")
-txt_noind("The workflow comprised five stages (Figure 1 is reserved for the authors’ methodology flowchart from the "
-          "poster): (i) data acquisition, (ii) preparation of thematic layers, (iii) clipping to the study area, "
+txt_noind("The workflow comprised five stages (Figure 1): (i) data acquisition, (ii) preparation of thematic layers, (iii) clipping to the study area, "
           "(iv) reclassification to a common five-class suitability scale, and (v) AHP weighting and weighted overlay, "
           "followed by an independent check against observed groundwater levels. All processing was performed in QGIS "
           "{@qgis} version 3.44, in the WGS 84 / UTM Zone 43N projected coordinate system "
           "[[AUTHOR: confirm EPSG:32643]].")
-map_placeholder("Methodology flowchart (from poster)",
-                "Data acquisition → thematic layers → clip → reclassify → AHP weights → raster calculator → GWPZ → validation")
-caption("Methodological workflow adopted for the AHP–GIS delineation and evaluation of groundwater potential zones "
-        "in Bhopal city.")
+image_figure(ROOT / "figures" / "Fig_methodology_flowchart.png")
+caption("Methodological workflow adopted for the AHP–GIS delineation and evaluation of groundwater potential zones in "
+        "Bhopal city. Surface data (Google Earth Engine) yield the four weighted criteria; India-WRIS aquifer type and "
+        "thickness are reclassified as supporting layers but are not weighted in the overlay (grey); the "
+        "groundwater-level observations from Bhuvan–UWIS are used only for the independent evaluation.")
 C["fig_flow"] = FIG[0]
 
 h2("2.1. Study Area")
@@ -376,16 +381,18 @@ txt("All inputs were obtained from authentic, publicly accessible government or 
     "metres below ground level (m bgl), were compiled from the Urban Water Information System (UWIS) of the Bhuvan "
     "geoportal operated by NRSC–ISRO {@uwis} for January 2022, the 2022 pre-monsoon season (May) and November 2022 "
     "[[AUTHOR: the map credits ‘CGWB groundwater monitoring data (2022)’ and the workbook sheet is labelled "
-    "‘Nov_2022_WRIS’ — state the provider and the portal consistently]]. Terrain was represented by the Shuttle Radar "
-    "Topography Mission (SRTM) DEM {@farr}. Contours and a hill-shade derived from the DEM (Figure 2) were used only for terrain interpretation and visual quality control, not as "
+    "‘Nov_2022_WRIS’ — state the provider and the portal consistently]]. The Shuttle Radar Topography Mission (SRTM) DEM {@farr} "
+    "at 30 m and the rainfall data were accessed and exported through Google Earth Engine {@gee} "
+    "[[AUTHOR: name the exact GEE collection IDs, e.g., USGS/SRTMGL1_003 and the rainfall product (e.g., CHIRPS daily) "
+    "with the period averaged]]. Contours and a hill-shade derived from the DEM (Figure 2) were used only for terrain interpretation and visual quality control, not as "
     "weighted criteria.")
 table("Datasets, sources and derived thematic layers.",
       ["Dataset", "Source", "Native format / resolution", "Derived layer"],
-      [["Digital Elevation Model", "SRTM {@farr} [[AUTHOR: version, e.g., 1 arc-second]]", "Raster; 30 m analysis grid", "Elevation (DEM); slope; drainage"],
+      [["Digital Elevation Model", "SRTM {@farr} via Google Earth Engine {@gee}", "Raster; 1 arc-second (≈30 m)", "Elevation (DEM); slope; drainage"],
        ["Drainage network", "[[AUTHOR: derived from DEM in QGIS, or WRIS vector]]", "Vector / raster", "Distance to drainage"],
-       ["Rainfall", "[[AUTHOR: e.g., IMD gridded / CHIRPS, period]]", "[[grid / stations]]", "Annual rainfall surface"],
-       ["Aquifer type", "India-WRIS {@wris}", "Vector; analysed on ≈1.02 km cells", "Aquifer suitability class"],
-       ["Aquifer thickness", "India-WRIS {@wris}", "Vector; analysed on ≈1.02 km cells", "Thickness suitability class"],
+       ["Rainfall", "Google Earth Engine {@gee} [[AUTHOR: product, period]]", "Gridded raster [[native resolution]]", "Annual rainfall surface"],
+       ["Aquifer type", "India-WRIS {@wris}", "Vector; analysed on ≈1.02 km cells", "Aquifer class (supporting)"],
+       ["Aquifer thickness", "India-WRIS {@wris}", "Vector; analysed on ≈1.02 km cells", "Thickness class (supporting)"],
        ["Groundwater level", "Bhuvan UWIS, NRSC–ISRO {@uwis}", "Point observations (m bgl)", "Independent evaluation data"],
        ["Study-area boundary", "[[AUTHOR: name, provider, version]]", "Vector polygon", "Clip mask"]],
       widths=[1750, 2350, 1900, 1857])
@@ -393,7 +400,8 @@ C["tab_data"] = TBL[0]
 
 h2("2.3. Preparation of Thematic Layers in QGIS")
 txt("All layers were projected to a common coordinate system and snapped to the 30 m grid of the DEM so that every "
-    "cell of the overlay referred to the same ground location. The six criteria were prepared as follows:")
+    "cell of the overlay referred to the same ground location. The four weighted criteria and the two supporting "
+    "layers were prepared as follows:")
 bullet("**Elevation (DEM):** the DEM tiles were mosaicked (Raster ▸ Miscellaneous ▸ Merge), reprojected (Warp) and "
        "depressions were filled [[AUTHOR: confirm tool, e.g., SAGA Fill sinks]] to obtain a hydrologically consistent "
        "surface. Low-lying terrain favours the accumulation of runoff and infiltration;")
@@ -407,8 +415,9 @@ bullet("**Rainfall:** mean annual rainfall [[AUTHOR: period and source]] was int
        "[[AUTHOR: e.g., IDW, power = 2]] on the common grid. Rainfall is the principal input of recharge;")
 bullet("**Aquifer type and aquifer thickness:** the WRIS aquifer polygons were converted to rasters with Rasterize "
        "(vector to raster) on their own attribute fields. Their class statistics are reported on cells of ≈1.02 km "
-       "(≈1.043 km^2^ per cell), reflecting the coarse scale of the source mapping; for the overlay they were resampled to "
-       "the common 30 m grid by nearest neighbour [[AUTHOR: confirm]], which aligns the layers but adds no spatial detail.")
+       "(≈1.043 km^2^ per cell), reflecting the coarse scale of the source mapping. Both layers were reclassified and "
+       "mapped as supporting hydrogeological evidence (Section 3.1) but were not entered in the weighted overlay, so their "
+       "coarse grid does not propagate into the groundwater-potential map.")
 
 h2("2.4. Clipping to the Study Area")
 txt("Each prepared raster was clipped to the study-area boundary with Raster ▸ Extraction ▸ Clip Raster by Mask Layer, "
@@ -419,7 +428,7 @@ txt("Each prepared raster was clipped to the study-area boundary with Raster ▸
     "boundary-vs-mask overlay — rather than assuming it]]")
 
 h2("2.5. Reclassification")
-txt(f"Because the six criteria are measured in different units, each was reclassified (Raster ▸ Analysis ▸ "
+txt(f"Because the layers are measured in different units, each was reclassified (Raster ▸ Analysis ▸ "
     f"Reclassify by Table / r.reclass) onto a common ordinal scale from 1 (very low) to 5 (very high) suitability for "
     f"groundwater occurrence. The direction of each reclassification follows the hydrogeological reasoning in Section "
     f"2.3 and is summarised in Table {TBL[0] + 1}; class limits were set by [[AUTHOR: natural breaks (Jenks) / equal "
@@ -433,61 +442,62 @@ table("Reclassification scheme of the thematic layers (5 = highest groundwater p
        ["Aquifer type", "More productive → higher", "[[unit]]", "[[unit]]", "[[unit]]"],
        ["Aquifer thickness", "Thicker → higher", "[[< … m]]", "[[… – … m]]", "[[> … m]]"]],
       widths=[1600, 1757, 1500, 1500, 1500],
-      footer="Classes 2 and 4 are intermediate; complete the limits from the QGIS reclassification tables.")
+      footer="Classes 2 and 4 are intermediate; complete the limits from the QGIS reclassification tables. Aquifer type "
+             "and thickness are supporting layers and are not weighted in the overlay.")
 C["tab_reclass"] = TBL[0]
 
 h2("2.6. Analytical Hierarchy Process (AHP)")
-txt("Criterion weights were derived with the AHP {@saaty77,saaty80}. Each pair of criteria was compared on Saaty’s "
-    "1–9 scale, where 1 indicates equal importance and 9 the extreme importance of one criterion over another, to build "
-    "a reciprocal pairwise comparison matrix **A** = [*a*~ij~] whose lower-triangle judgements determine the upper "
-    "triangle through")
-equation(msub(mr("a"), mr("ji")) + mr("=") + mfrac(mr("1"), msub(mr("a"), mr("ij"))) + mr(",") + mr("\u2003")
+txt("Criterion weights for the four surface criteria were derived with the AHP {@saaty77,saaty80}. Each pair of "
+    "criteria was compared on Saaty’s 1–9 scale, where 1 indicates equal importance and 9 the extreme importance of one "
+    "criterion over another, to build a reciprocal pairwise comparison matrix **A** = [*a*~ij~] with")
+equation(msub(mr("a"), mr("ji")) + mr("=") + mfrac(mr("1"), msub(mr("a"), mr("ij"))) + mr(",") + mr(" ")
          + msub(mr("a"), mr("ii")) + mr("=1"))
-txt_noind("The normalised principal eigenvector **w** of **A** gives the criterion weights,")
-equation(mr("A") + mr("w") + mr("=") + msub(mr("λ"), mr("max", True)) + mr("w") + mr(",") + mr("\u2003")
-         + msum(mr("i=1"), mr("n"), msub(mr("w"), mr("i"))) + mr("=1"))
-txt_noind("and the logical coherence of the judgements is expressed by the consistency index (CI) and the consistency "
-          "ratio (CR),")
+txt_noind("Each column of **A** was normalised by its column sum,")
+equation(msub(mr("n"), mr("ij")) + mr("=") + mfrac(msub(mr("a"), mr("ij")),
+         msum(mr("i=1"), mr("n"), msub(mr("a"), mr("ij")))))
+txt_noind("and the weight of criterion *i* was taken as the mean of its normalised row,")
+equation(msub(mr("W"), mr("i")) + mr("=") + mfrac(mr("1"), mr("n")) + msum(mr("j=1"), mr("n"), msub(mr("n"), mr("ij")))
+         + mr(",") + mr(" ") + msum(mr("i=1"), mr("n"), msub(mr("W"), mr("i"))) + mr("=1"))
+txt_noind("which approximates the normalised principal eigenvector of **A**. The logical coherence of the judgements is "
+          "expressed by the consistency index (CI) and the consistency ratio (CR),")
 equation(mr("CI", True) + mr("=") + mfrac(msub(mr("λ"), mr("max", True)) + mr("−") + mr("n"), mr("n") + mr("−1")))
 equation(mr("CR", True) + mr("=") + mfrac(mr("CI", True), mr("RI", True)))
-txt_noind("where *n* = 6 is the number of criteria and RI = 1.24 is Saaty’s random consistency index for *n* = 6 "
-          "{@saaty80}. Judgements are considered acceptable when CR < 0.10.")
-
-table("Pairwise comparison matrix of the six criteria and the resulting AHP weights (entries as recorded; "
-      "row criterion compared with column criterion).",
-      ["Criterion", "DEM", "SLP", "DRN", "RNF", "THK", "AQF", "Weight"],
-      [["Elevation (DEM)", "1", "1/3", "1/7", "1/5", "1/5", "1/4", "0.036"],
-       ["Slope (SLP)", "3", "1", "1/5", "1/3", "1/3", "1/2", "0.072"],
-       ["Distance to drainage (DRN)", "7", "5", "1", "1/3", "1", "2", "0.211"],
-       ["Rainfall (RNF)", "5", "3", "3", "1", "3.33", "5", "0.399"],
-       ["Aquifer thickness (THK)", "5", "3", "1", "0.3", "1", "1/2", "0.144"],
-       ["Aquifer type (AQF)", "4", "2", "1/2", "1/5", "2", "1", "0.138"]],
-      widths=[2257, 700, 700, 700, 700, 700, 700, 1400],
-      footer="λ~max~ = 6.519; CI = 0.104; RI = 1.24; CR = 0.084 (< 0.10). Weights are the normalised principal "
-             "eigenvector of the matrix as recorded in the authors’ worksheet (the RNF–THK judgement was entered as "
-             "0.3 ≈ 1/3). [[AUTHOR CHECK: the worksheet also lists a separate four-criterion weight set (DRN 0.49, "
-             "SLP 0.25, DEM 0.13, RNF 0.13) that does not follow from this matrix and omits the two aquifer layers. "
-             "Confirm which weights were typed into the Raster Calculator and keep Table 3/Eq. 6 consistent with it. Note that the GWPZ map figure displays only the four surface criteria beside it, and the ≈1 km aquifer/thickness blocks are not visible in the GWPZ pattern. "
-             "Also confirm that ‘DEP’ in the worksheet denotes the aquifer-type layer.]]")
+txt_noind("where λ~max~ is the principal eigenvalue of **A**, *n* = 4 is the number of weighted criteria and RI = 0.90 is "
+          "Saaty’s random consistency index for *n* = 4 {@saaty80}; judgements are acceptable when CR < 0.10. "
+          "The resulting weights (Table "
+          f"{TBL[0] + 1}) give distance to drainage the largest influence, followed by slope, with elevation and rainfall "
+          "weighted equally. [[AUTHOR: insert the 4 × 4 pairwise comparison matrix and the computed λmax, CI and CR; "
+          "these are not in the files supplied. The final weights correspond closely to a 4 : 2 : 1 : 1 priority ratio "
+          "(0.50, 0.25, 0.125, 0.125), but the matrix must come from your worksheet]]")
+table("Final AHP weights of the four groundwater-potential criteria used in the weighted overlay.",
+      ["Criterion", "Symbol", "Weight (W~i~)", "Share (%)", "Rank"],
+      [["Distance to drainage", "R~D~", "0.49", "49", "1"],
+       ["Slope", "R~S~", "0.25", "25", "2"],
+       ["Elevation (DEM)", "R~DEM~", "0.13", "13", "3"],
+       ["Rainfall", "R~P~", "0.13", "13", "3"],
+       ["Total", "—", "1.00", "100", "—"]],
+      widths=[2457, 1300, 1400, 1300, 1400], first_col_left=True,
+      footer="Aquifer type and aquifer thickness were reclassified as supporting layers (Figure 4) and carry no weight. "
+             "CR: [[AUTHOR: value]].")
 C["tab_ahp"] = TBL[0]
 
 h2("2.7. Weighted Overlay through Raster Calculation")
-txt("The reclassified layers were integrated by weighted linear combination in the QGIS Raster Calculator to obtain a "
-    "groundwater potential index (GWPZI) for every cell,")
-equation(mr("GWPZI", True) + mr("=") + msum(mr("i=1"), mr("n"), msub(mr("w"), mr("i")) + mr("×") + msub(mr("R"), mr("i"))))
-txt_noind("where *w*~i~ is the AHP weight and *R*~i~ the reclassified score (1–5) of criterion *i*. With the weights of "
-          f"Table {C['tab_ahp']}, Equation (5) becomes")
-line1 = (mr("GWPZI", True) + mr("=0.036") + msub(mr("R"), mr("DEM", True)) + mr("+0.072") + msub(mr("R"), mr("SLP", True))
-         + mr("+0.211") + msub(mr("R"), mr("DRN", True)))
-line2 = (mr("+0.399") + msub(mr("R"), mr("RNF", True)) + mr("+0.144") + msub(mr("R"), mr("THK", True))
-         + mr("+0.138") + msub(mr("R"), mr("AQF", True)))
-equation(f"<m:eqArr><m:e>{line1}</m:e><m:e>{line2}</m:e></m:eqArr>")
-txt_noind("which was entered in the QGIS Raster Calculator as")
+txt("The reclassified criteria were integrated by weighted linear combination in the QGIS Raster Calculator to obtain a "
+    "groundwater-potential index (GWP) for every cell *x*,")
+equation(mr("GWP", True) + mdelim(mr("x")) + mr("=") + msum(mr("i=1"), mr("n"), msub(mr("W"), mr("i"))
+         + msub(mr("R"), mr("i")) + mdelim(mr("x"))))
+EQ_GEN = EQN[0]
+txt_noind("where *W*~i~ is the AHP weight and *R*~i~(*x*) the reclassified score (1–5) of criterion *i* at cell *x*. With "
+          f"the weights of Table {C['tab_ahp']}, Equation ({EQ_GEN}) becomes")
+equation(mr("GWP", True) + mdelim(mr("x")) + mr("=0.49") + msub(mr("R"), mr("D")) + mdelim(mr("x"))
+         + mr("+0.25") + msub(mr("R"), mr("S")) + mdelim(mr("x")) + mr("+0.13") + msub(mr("R"), mr("DEM", True))
+         + mdelim(mr("x")) + mr("+0.13") + msub(mr("R"), mr("P")) + mdelim(mr("x")))
+txt_noind("where *R*~D~, *R*~S~, *R*~DEM~ and *R*~P~ are the reclassified distance-to-drainage, slope, elevation and "
+          "rainfall scores. In the QGIS Raster Calculator this was entered as")
 add(P("MDPI32textnoindent", extra_ppr='<w:ind w:left="2835"/><w:jc w:val="left"/>', raw_runs=run_xml(
-    '("DEM_rc@1"*0.036) + ("SLP_rc@1"*0.072) + ("DRN_rc@1"*0.211) + ("RNF_rc@1"*0.399) + '
-    '("THK_rc@1"*0.144) + ("AQF_rc@1"*0.138)', mono=True)))
+    '("DRN_rc@1"*0.49) + ("SLP_rc@1"*0.25) + ("DEM_rc@1"*0.13) + ("RNF_rc@1"*0.13)', mono=True)))
 txt_noind("[[AUTHOR: replace with your exact expression and layer names]]. Because the weights sum "
-          "to one and every input lies between 1 and 5, GWPZI also lies between 1 and 5. The continuous index was finally "
+          "to one and every input lies between 1 and 5, GWP also lies between 1 and 5. The continuous index was finally "
           "reclassified into five groundwater-potential zones—very low (1), low (2), moderate (3), high (4) and very high "
           "(5)—using [[AUTHOR: class limits / method]].")
 
@@ -563,7 +573,9 @@ txt(f"The two hydrogeological layers differ markedly (Figure {FIG[0] + 1}; Table
     "aquifer-type layer is least favourable along the western margin and most favourable in the north and in a large "
     "block in the south-centre, whereas the thickness layer is most favourable in the south-west and least favourable "
     "in the north and in a block in the south-east, so the two layers are partly complementary rather than redundant. "
-    "Both maps show the ≈1 km cell structure of the source data.")
+    "Both maps show the ≈1 km cell structure of the source data. Because these layers were not weighted in the "
+    "overlay, they serve here as independent hydrogeological context for interpreting the zonation rather than as inputs "
+    "to it.")
 image_figure(MAP_AQUIFER)
 caption("Reclassified hydrogeological layers of Bhopal city on the five-class scale (1 = very low, 5 = very high "
         "groundwater potential): aquifer type (left) and aquifer thickness (right), derived from India-WRIS aquifer data "
@@ -594,7 +606,10 @@ txt("Spatially, the very high zone forms elongated, continuous belts that follow
     "zone dominates the western part of the city, where the rainfall layer is least favourable, and a central tract "
     "that coincides with the ridge-and-scarp belt visible in the hill-shade (Figure 2). Very-low cells are scattered as "
     "narrow strips along these central and south-western scarps and as small patches on the western and south-western "
-    "margins. Moderate and high classes occupy the transitional areas between drainage corridors.")
+    "margins. Moderate and high classes occupy the transitional areas between drainage corridors. This banded, "
+    "corridor-following pattern is the direct expression of the weighting: distance to drainage carries almost half of "
+    "the total weight (0.49), so the drainage buffers largely set the class boundaries, while slope (0.25) lowers the "
+    "potential along the scarps and elevation and rainfall (0.13 each) modulate it more broadly.")
 image_figure(MAP_SURFACE_GWPZ)
 caption("AHP–GIS delineation of groundwater potential zones in Bhopal city. Left: reclassified surface criteria—"
         "elevation (DEM), distance to drainage, rainfall and slope—on the five-class scale (red = very low, dark green = "
@@ -616,16 +631,17 @@ image_figure(DASH)
 caption("Analytical dashboard of the groundwater-potential assessment, generated from the authors’ QGIS raster "
         "statistics: headline indicators (valid area; shares of high + very high and low + very low potential; share of "
         "aquifer-type classes 4–5); (a) area of each groundwater-potential class; (b) class distribution of the "
-        "reclassified aquifer-type and aquifer-thickness layers; (c) AHP pairwise comparison matrix (log-scaled colour; "
-        "blue = row more important, red = column more important); (d) mean ± 1 standard deviation of the reclassified "
-        "class codes of each input layer and of the GWPZ output.")
+        "reclassified aquifer-type and aquifer-thickness layers (supporting layers); (c) final AHP weights of the four "
+        "criteria used in the weighted overlay; (d) mean ± 1 standard deviation of the reclassified class codes of each "
+        "layer (supporting layers in grey) and of the GWPZ output.")
 C["fig_dash"] = FIG[0]
 
 h2("3.3. Evaluation against Observed Groundwater Levels")
 txt(f"The GWPZ classes show the expected negative association with observed depth to water (Table {TBL[0] + 1}; "
     f"Figure {FIG[0] + 1}). Spearman’s rank correlation is ρ = −0.401 (*p* = 0.015) and Pearson’s correlation is "
     "*r* = −0.328, so wells in higher-potential classes tend to have shallower water levels. The linear regression of "
-    "depth on class gives *R*^2^ = 0.107, RMSE = 2.39 m and MAE = 1.95 m. The mean observed depth to water is 1.79 m bgl "
+    "depth on class gives *R*^2^ = 0.107, RMSE = 2.39 m [[AUTHOR: the poster reports RMSE = 2.29 m; the abstract "
+    "2.39 m — confirm]] and MAE = 1.95 m. The mean observed depth to water is 1.79 m bgl "
     "in the very high zone, compared with 2.81 m bgl in the very low zone. The association is statistically significant "
     "but moderate: the zonation explains about 11% of the variance in observed depth to water, which is expected given "
     "the small sample, the mixing of seasons and the influence of local pumping on urban water levels (Section 4).")
@@ -635,7 +651,7 @@ table("Statistical evaluation of the GWPZ classes against observed depth to grou
        ["Pearson’s *r*", "−0.328", "Negative linear association"],
        ["Spearman’s ρ (*p*-value)", "−0.401 (0.015)", "Significant monotonic association"],
        ["*R*^2^ (linear regression)", "0.107", "≈11% of variance explained"],
-       ["RMSE", "2.39 m", "Typical prediction error"],
+       ["RMSE", "2.39 m [[poster: 2.29 m]]", "Typical prediction error"],
        ["MAE", "1.95 m", "Mean absolute prediction error"],
        ["Mean depth, very high zone", "1.79 m bgl", "Shallowest water levels"],
        ["Mean depth, very low zone", "2.81 m bgl", "Deeper water levels"]],
@@ -652,16 +668,16 @@ C["fig_val"] = FIG[0]
 
 # ---------------- 4. Discussion
 h1("4. Discussion")
-txt("The AHP weighting assigns the largest influence to rainfall (0.399) and distance to drainage (0.211), followed by "
-    "the two aquifer layers (0.144 and 0.138), with slope and elevation contributing least. This ranking agrees with the "
-    "common finding that recharge input and proximity to surface-water pathways dominate groundwater potential in "
-    "Indian hard-rock and semi-arid terrains {@machiwal,kumar,arulbalaji}, while the explicit inclusion of aquifer type "
-    "and thickness adds a subsurface control that many surface-only applications lack {@diaz}. The judgements were "
-    "internally consistent (CR = 0.084). The resulting distribution—most of the city in the moderate-to-very-high "
-    "classes, and less than 2% in the very low class—reflects the gentle relief, the dense drainage network and the "
-    "favourable aquifer-type rating across most of the area; the much smaller extent of thick aquifer sections "
-    "(classes 4–5 = 18.78%) indicates that storage capacity, rather than infiltration opportunity, is the more limiting "
-    "factor in parts of the city.")
+txt("The AHP weighting assigns the largest influence to distance to drainage (0.49), followed by slope (0.25), "
+    "with elevation and rainfall contributing equally (0.13 each). Emphasising proximity to surface-water pathways and "
+    "gentle terrain agrees with the factors that dominate groundwater potential in many Indian hard-rock and basaltic "
+    "settings {@machiwal,kumar,arulbalaji,doke}. Because drainage carries almost half of the weight, the zonation is "
+    "strongly structured by the channel network, and the distribution—most of the city in the moderate-to-very-high "
+    "classes and less than 2% in the very low class—mainly reflects the dense drainage network and gentle relief. "
+    "The supporting hydrogeological layers add context that the surface criteria cannot provide: favourable aquifer "
+    "units underlie most of the city (classes 4–5 = 81.68%), but thick aquifer sections are limited (classes 4–5 = "
+    "18.78%), suggesting that storage capacity, rather than infiltration opportunity, may limit groundwater availability "
+    "in parts of the city that the surface-based zonation rates highly.")
 txt("The evaluation provides independent support for the direction of the zonation: higher-potential classes coincide "
     "with shallower observed water levels, and the rank correlation is statistically significant. The modest *R*^2^, "
     "however, shows that the map should be read as a relative screening tool rather than a predictor of water-level "
@@ -671,11 +687,12 @@ txt("The evaluation provides independent support for the direction of the zonati
     "indicate where groundwater development should be cautious—consistent with the recharge-oriented management "
     "approach of the CGWB plan for the Bhopal urban agglomerate {@naquim}.")
 add(P("MDPI35textbeforelist", "Several limitations should be acknowledged:"))
-bullet("the aquifer-type and aquifer-thickness layers derive from regional mapping on ≈1 km cells; resampling them to "
-       "30 m aligns the grids but cannot recover sub-kilometre heterogeneity;")
+bullet("the weighted overlay uses surface criteria only; aquifer type and thickness were mapped as supporting layers "
+       "but not weighted, partly because their ≈1 km source grid is much coarser than the 30 m analysis grid, so subsurface "
+       "storage is not represented in the zone boundaries;")
 bullet("the criteria set omits factors often used elsewhere—geology/lithology, geomorphology, lineament density, soil "
        "and land use/land cover—which are particularly relevant where urban sealing alters infiltration;")
-bullet("AHP weights reflect expert judgement; a sensitivity analysis (e.g., single-parameter or map-removal) would "
+bullet("AHP weights reflect expert judgement and depend strongly on one criterion (distance to drainage, 0.49); a sensitivity analysis (e.g., single-parameter or map-removal) would "
        "show how robust the zonation is to the weighting;")
 bullet("the evaluation relies on a small number of monitoring wells, combines several seasons, and uses depth to water, "
        "which in a city is also controlled by pumping; well yield, recharge estimates or a larger, seasonally stratified "
@@ -683,17 +700,18 @@ bullet("the evaluation relies on a small number of monitoring wells, combines se
 
 # ---------------- 5. Conclusions
 h1("5. Conclusions")
-txt("This study delineated groundwater potential zones for Bhopal city by integrating six thematic layers—elevation, "
-    "slope, distance to drainage, rainfall, aquifer type and aquifer thickness—prepared from India-WRIS and other public "
-    "data in QGIS, weighted with the AHP (CR = 0.084) and combined through raster calculation. Of the 408.25 km^2^ "
+txt("This study delineated groundwater potential zones for Bhopal city by integrating four AHP-weighted criteria—"
+    "distance to drainage (0.49), slope (0.25), elevation (0.13) and rainfall (0.13)—derived from SRTM and rainfall data "
+    "accessed through Google Earth Engine and processed in QGIS through clipping, reclassification and raster "
+    "calculation. Aquifer type and thickness from India-WRIS were reclassified as supporting layers. Of the 408.25 km^2^ "
     "valid area, 31.37% falls in the very high, 27.05% in the high, 25.67% in the moderate, 14.04% in the low and 1.86% "
     "in the very low potential zone. An independent comparison with observed groundwater levels showed the expected "
     "negative association between potential class and depth to water (Spearman ρ = −0.401, *p* = 0.015), with a "
     "moderate explanatory power (*R*^2^ = 0.107). The workflow is transparent and built on openly available data and "
     "software, and it offers a practical basis for prioritising recharge-area protection and groundwater development in "
-    "Bhopal and in other rapidly urbanising cities facing groundwater stress. Future work should add lithological, "
-    "lineament and land-use controls, test weight sensitivity, and extend the evaluation with a denser, seasonally "
-    "stratified monitoring data set.")
+    "Bhopal and in other rapidly urbanising cities facing groundwater stress. Future work should bring the aquifer layers "
+    "into the weighting at a compatible resolution, add lithological, lineament and land-use controls, test weight "
+    "sensitivity, and extend the evaluation with a denser, seasonally stratified monitoring data set.")
 
 # ---------------- Back matter
 def back(label, text):
@@ -720,9 +738,8 @@ back("Conflicts of Interest:", "The authors declare no conflicts of interest.")
 h1("Abbreviations")
 txt_noind("The following abbreviations are used in this manuscript:")
 abbr = [("AHP", "Analytical Hierarchy Process"), ("CGWB", "Central Ground Water Board"), ("CI / CR", "Consistency index / consistency ratio"),
-        ("DEM", "Digital Elevation Model"), ("GIS", "Geographic Information System"), ("GWPZ", "Groundwater potential zone"),
-        ("GWPZI", "Groundwater potential index"), ("m bgl", "Metres below ground level"), ("MAE", "Mean absolute error"),
-        ("MCDA", "Multi-criteria decision analysis"), ("NRSC", "National Remote Sensing Centre"), ("RMSE", "Root-mean-square error"),
+        ("DEM", "Digital Elevation Model"), ("GIS", "Geographic Information System"), ("GEE", "Google Earth Engine"), ("GWP", "Groundwater potential index"), ("GWPZ", "Groundwater potential zone"), ("m bgl", "Metres below ground level"), ("MAE", "Mean absolute error"),
+        ("MCDA", "Multi-criteria decision analysis"), ("NRSC", "National Remote Sensing Centre"), ("RMSE", "Root-mean-square error"), ("SRTM", "Shuttle Radar Topography Mission"),
         ("UWIS", "Urban Water (Body) Information System"), ("WRIS", "Water Resources Information System")]
 rows_xml = "".join(
     f'<w:tr><w:tc><w:tcPr><w:tcW w:w="1500" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:pStyle w:val="MDPI42tablebody"/><w:jc w:val="left"/></w:pPr>{run_xml(a)}</w:p></w:tc>'
@@ -798,7 +815,7 @@ set_runs(aff[1], run_xml("*", b=True) + "<w:r><w:tab/></w:r>" +
          run_xml("Correspondence: research.mukul.maravi@igntu.ac.in"))
 set_runs(aff[2], run_xml("†", b=True) + "<w:r><w:tab/></w:r>" +
          run_xml("Presented at the 7th International Electronic Conference on Applied Sciences (ASEC2026), ") +
-         run_xml("[dates; online event page — confirm]", hl=True) + run_xml("."))
+         run_xml("14–16 December 2026; Available online: https://sciforum.net/event/ASEC2026."))
 # affiliation 1 has a superscript "1" run in the template; we removed numbering (single affiliation)
 
 absp = by_style["MDPI17abstract"]
@@ -808,13 +825,14 @@ for el in absp[:2]:
 set_runs(absp[3], run_xml("Abstract: ", b=True) + runs(
     "Groundwater is central to urban water security, yet its spatial potential in fast-growing Indian cities is rarely "
     "mapped and tested against field observations. This study delineates groundwater potential zones (GWPZs) for Bhopal "
-    "city, central India, with an Analytical Hierarchy Process (AHP)–GIS framework. Elevation, slope, distance to "
-    "drainage, rainfall, and aquifer type and thickness from India-WRIS were prepared, clipped and reclassified in QGIS, "
-    "weighted by AHP (consistency ratio = 0.084) and integrated by raster calculation. Of the 408.25 km² valid area, "
+    "city, central India, with an Analytical Hierarchy Process (AHP)–GIS framework. Distance to drainage, slope, "
+    "elevation (SRTM) and rainfall, accessed through Google Earth Engine, were prepared, clipped and reclassified in QGIS, "
+    "weighted by AHP (0.49, 0.25, 0.13 and 0.13) and integrated by raster calculation; aquifer type and thickness from "
+    "India-WRIS were reclassified as supporting layers. Of the 408.25 km² valid area, "
     "31.37% is classed as very high, 27.05% as high, 25.67% as moderate, 14.04% as low and 1.86% as very low potential. "
     "Evaluation against independent groundwater levels from Bhuvan-UWIS (NRSC–ISRO; 36 observations at 15 locations, "
     "2022) showed the expected negative association between potential class and depth to water (Spearman ρ = −0.401, "
-    "p = 0.015; R² = 0.107; RMSE = 2.39 m), with a mean depth of 1.79 m bgl in the very high zone versus 2.81 m bgl in the "
+    "p = 0.015; R² = 0.107; RMSE = [[2.39 or 2.29]] m), with a mean depth of 1.79 m bgl in the very high zone versus 2.81 m bgl in the "
     "very low zone. The framework offers an open, reproducible basis for recharge prioritisation and sustainable urban "
     "groundwater planning."))
 body.remove(absp[2])

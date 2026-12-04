@@ -8,20 +8,22 @@ Assessment of Bhopal City, India. Authors: Mukul Maravi, Janki Prasad and Bikash
 
 | Path | What |
 |---|---|
-| `Bhopal_GWPZ_AHP_ASEC2026_FullPaper_DRAFT.docx` | Full paper draft (MDPI applsci template, 8 native equations, 6 tables, 7 figures, 22 references) |
+| `Bhopal_GWPZ_AHP_ASEC2026_FullPaper_DRAFT.docx` | Full paper draft (MDPI applsci template, 9 native equations, 7 tables, 7 figures, 27 references), updated to the poster's final method |
 | `figures/Fig_UWPZ_analytical_dashboard.png` | Figure 6, the analytical dashboard built from `data/UWPZ.xlsx` (400 dpi) |
 | `scripts/build_uwpz_dashboard.py` | Rebuilds the dashboard |
+| `scripts/build_flowchart.py` | Rebuilds Figure 1 (methodology flowchart, from the poster's six steps) |
+| `scripts/build_water_level_figure.py` | Rebuilds Figure 3 and the derived water-level CSV |
 | `scripts/build_paper.py` | Rebuilds the paper from `template/applsci-template.docx` |
 | `data/` | Author inputs: UWPZ.xlsx, groundwater workbook, 2022 water-level CSV, abstract |
 | `template/` | Original `applsci-template.dot` and its LibreOffice `.docx` conversion |
 
-Rebuild (from this folder): `python3 scripts/build_uwpz_dashboard.py && python3 scripts/build_paper.py`.
+Rebuild (from this folder): `python3 scripts/build_flowchart.py && python3 scripts/build_water_level_figure.py && python3 scripts/build_uwpz_dashboard.py && python3 scripts/build_paper.py`.
 Equations only render in a LibreOffice PDF preview when `libreoffice-math` is installed. Word always shows them.
 
 ## Figures
 | Fig | Content | Status |
 |---|---|---|
-| 1 | Methodology flowchart | placeholder (from poster) |
+| 1 | Methodology flowchart | redrawn from the poster (`scripts/build_flowchart.py`) |
 | 2 | Contour, monitoring stations + river, hill-shade | author map (`figures/maps/`) |
 | 3 | Depth to water by period, 15 locations, 2022 | built from data (`scripts/build_water_level_figure.py`) |
 | 4 | Reclassified aquifer type and thickness | author map |
@@ -46,14 +48,16 @@ The author maps are 2000 × 1414 px (≈275 dpi at full page width). Re-export t
   VH 142,320 / 128.09. Total 453,611 px = 408.25 km². The 130 px with value 0 (0.117 km²) are excluded.
 - Shares from pixel counts: 1.86 / 14.04 / 25.67 / 27.05 / 31.37 %. H+VH = 58.43 %. L+VL = 15.90 %.
 - Aquifer classes 4–5 = 81.68 %. Thickness classes 4–5 = 18.78 %. Both layers sit on ≈1.02 km cells (1.043 km² per cell).
-- AHP: the 6×6 matrix as recorded gives eigenvector weights DEM 0.036, SLP 0.072, DRN 0.211, RNF 0.399,
-  THK 0.144, AQF 0.138. λmax = 6.519, CI = 0.104, CR = 0.084 (RI = 1.24).
+- AHP final weights (poster and UWPZ.xlsx "Criterion" table): distance to drainage 0.49, slope 0.25, DEM 0.13, rainfall 0.13.
+  GWP(x) = 0.49 R_D + 0.25 R_S + 0.13 R_DEM + 0.13 R_P. Aquifer type and thickness are reclassified supporting layers and are **not weighted**.
+  (The 6×6 matrix that is also in UWPZ.xlsx gives different weights (CR 0.084); per the poster it was not used, and the paper no longer reports it.)
+- GWPZ class-code mean from the pixel counts is 3.72 ± 1.11 (used in the text). The dashboard panel (d) shows QGIS's approximate band statistic, 3.73.
 
 ## Discrepancies flagged for the authors (also highlighted yellow in the docx)
-1. **AHP weights.** UWPZ.xlsx also lists a separate 4-criterion weight set (DRN 0.49, SLP 0.25, DEM 0.13, RNF 0.13).
-   That set does not follow from the pairwise matrix, which gives the weights above, and it leaves out both aquifer layers.
-   Confirm which weights went into the Raster Calculator.
-2. Matrix column "DEP" is assumed to mean the aquifer-type layer. The RNF–THK entry was typed as 0.3 (≈1/3).
+1. **AHP matrix and CR (resolved weights, missing matrix).** The poster confirms the 4-criterion weights. The 4×4 pairwise matrix
+   and its λmax/CI/CR are not in any file supplied, so the paper leaves a highlighted slot. The weights are close to a 4:2:1:1 ratio,
+   but no matrix has been invented.
+2. **RMSE.** The poster gives RMSE = 2.29 m and the abstract gives 2.39 m. Both are highlighted in the paper.
 3. Abstract percentages 31.38 % and 14.05 % come from the rounded km² values. The pixel counts give 31.37 % and 14.04 %.
 4. **Validation sample.** The abstract reports 36 observations at 15 locations. `Bhopal_2022_Water_Level_layer.csv` holds
    16 records (7 Jan, 7 pre-monsoon, 2 Nov 2022). These sit at exactly 15 distinct locations. The validation statistics

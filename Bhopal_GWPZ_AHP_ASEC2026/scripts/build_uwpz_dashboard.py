@@ -6,7 +6,7 @@ QGIS band statistics pasted in Sheet2). Nothing is simulated.
 Palette follows the dataviz skill reference instance (validated with
 scripts/validate_palette.js): ordinal blue ramp 250-650 for the five GWPZ classes,
 categorical slots 1-2 (blue/orange) for aquifer vs thickness, blue<->red diverging
-with grey midpoint for the pairwise-comparison matrix.
+panel (c) shows the final AHP weights from the workbook's Criterion table.
 
 Run:  python3 scripts/build_uwpz_dashboard.py   (from the project folder)
 """
@@ -69,14 +69,7 @@ aqf = [r for r in block("Aquifer Class") if isinstance(r[0], int)]
 thk_pct = np.array([r[3] for r in thk], float)
 aqf_pct = np.array([r[3] for r in aqf], float)
 
-crit = block("Criteria")
-labels = [r[0] for r in crit]
-n = len(labels)
-A = np.ones((n, n))
-for i, r in enumerate(crit):
-    for j in range(i + 1):
-        v = float(r[j + 1])
-        A[i, j], A[j, i] = v, 1.0 / v
+wts = [(r[0], float(r[2])) for r in block("Criterion") if isinstance(r[2], (int, float))]  # final AHP weights
 
 stats, cur = {}, None
 for (v,) in wb["Sheet2"].iter_rows(values_only=True, max_col=1):
@@ -152,36 +145,26 @@ ax.legend(frameon=False, loc="upper left", ncol=2, fontsize=10.5, borderaxespad=
 ax.set_title("(b) Aquifer layers: reclassified class shares")
 ax.set_xlabel("Class (1 = least, 5 = most favourable)")
 
-# (c) pairwise comparison matrix
-ax = fig.add_subplot(gs_low[0, 0])
-L = np.log(A) / np.log(9)
-im = ax.imshow(L, cmap=DIV, norm=TwoSlopeNorm(0, -1, 1))
-short = ["DEM", "Slope", "Drainage", "Rainfall", "Thickness", "Aquifer\n(DEP)"]
-ax.set_xticks(range(n), short, fontsize=10, rotation=35, ha="right"); ax.set_yticks(range(n), short, fontsize=10)
-for i in range(n):
-    for j in range(n):
-        v = A[i, j]
-        t = f"{v:.3g}" if v >= 1 else f"{v:.2f}"
-        ax.text(j, i, t, ha="center", va="center", fontsize=10,
-                color="white" if abs(L[i, j]) > 0.62 else INK)
-ax.tick_params(length=0)
-for s in ax.spines.values():
-    s.set_visible(False)
-ax.set_xticks(np.arange(-.5, n), minor=True); ax.set_yticks(np.arange(-.5, n), minor=True)
-ax.grid(which="minor", color=SURFACE, lw=2); ax.tick_params(which="minor", length=0)
-cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02, ticks=[-1, 0, 1])
-cb.ax.set_yticklabels(["column ≥9×", "equal", "row ≥9×"], fontsize=9)
-cb.outline.set_visible(False)
-ax.set_title("(c) AHP pairwise comparison matrix\n     (row vs column, Saaty 1–9)", fontsize=12.5)
+# (c) final AHP weights used in the raster calculator (same values as the poster's "Final Weights Used")
+ax = fig.add_subplot(gs_low[0, 0]); style(ax)
+yw = np.arange(len(wts))[::-1]
+ax.barh(yw, [w for _, w in wts], color=CAT2, height=0.58, edgecolor=SURFACE, linewidth=2)
+for yi, (nm, w) in zip(yw, wts):
+    ax.text(w + 0.012, yi, f"{w:.2f}  ({w * 100:.0f}%)", va="center", fontsize=11, color=INK)
+ax.set_yticks(yw, [nm.replace("Distance to Drainage", "Distance to\ndrainage") for nm, _ in wts])
+ax.set_xlim(0, 0.68)
+ax.set_xlabel("AHP weight (ΣW = %.2f)" % sum(w for _, w in wts))
+ax.xaxis.grid(True, color=GRID, lw=0.8); ax.set_axisbelow(True)
+ax.set_title("(c) Final AHP criterion weights\n     (weighted overlay, 4 criteria)", fontsize=12.5)
 
 # (d) per-layer class statistics
 ax = fig.add_subplot(gs_low[0, 1]); style(ax)
 order = [("SLOPE", "Slope"), ("DISTANCE TO DRAINAGE", "Distance to drainage"), ("RAINFALL", "Rainfall"),
-         ("THICKNESS", "Aquifer thickness"), ("AQUIFER", "Aquifer type"), ("AHP", "GWPZ (AHP output)")]
+         ("THICKNESS", "Aquifer thickness*"), ("AQUIFER", "Aquifer type*"), ("AHP", "GWPZ (AHP output)")]
 yy = np.arange(len(order))[::-1]
 for yi, (key, nm) in zip(yy, order):
     s = stats[key]
-    c = CAT2 if key == "AHP" else CAT1
+    c = CAT2 if key == "AHP" else ("#9c9c9c" if key in ("THICKNESS", "AQUIFER") else CAT1)
     ax.plot([s["MEAN"] - s["STDDEV"], s["MEAN"] + s["STDDEV"]], [yi, yi], color=c, lw=2, solid_capstyle="round")
     ax.plot(s["MEAN"], yi, "o", ms=9, color=c, mec=SURFACE, mew=2)
     ax.text(5.55, yi, f"{s['MEAN']:.2f} ± {s['STDDEV']:.2f}", va="center", fontsize=10.5, color=INK)
@@ -192,7 +175,7 @@ ax.set_title("(d) Reclassified layer statistics\n     (class code, mean ± 1 SD)
 
 fig.text(0.03, 0.045, f"Source: authors' QGIS outputs (UWPZ.xlsx). 0-valued GWPZ pixels excluded: {zero_px} px "
          f"({zero_px * 900 / 1e6:.3f} km²). Aquifer/thickness layers are on ~1.02 km cells (coarse WRIS source grid);\n"
-         "matrix entries shown as recorded (0.3 ≈ 1/3).", fontsize=9.5, color=INK2, va="bottom")
+         "*supporting layers, reclassified but not weighted in the overlay.", fontsize=9.5, color=INK2, va="bottom")
 fig.text(0.03, 0.012, "Panel (d): statistics of 1–5 class codes describe the coding, not physical quantities;\n"
          "DEM omitted because its band statistics include 0-valued background (valid = 100%).",
          fontsize=9.5, color=INK2, va="bottom")
