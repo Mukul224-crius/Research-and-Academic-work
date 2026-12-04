@@ -1,0 +1,17 @@
+Station_ID,Period,Station,Latitude,Longitude,Water_Level_mbgl
+J01,January 2022,Ahmedpur,23.23056,77.46806,2.9
+J02,January 2022,Ahmedpur,23.29444,77.34667,5.7
+J03,January 2022,Bhopal Urban,23.20667,77.42333,1.1
+J04,January 2022,Bhopal Urban,23.22,77.43667,5.8
+J05,January 2022,Bhopal Urban,23.24861,77.48333,7.9
+J06,January 2022,Bhopal Urban,23.27333,77.35167,5.4
+J07,January 2022,Bhopal Urban,23.30833,77.40417,4.3
+P01,Pre-Monsoon 2022,Bhopal Urban,23.21389,77.475,3.53
+P02,Pre-Monsoon 2022,Bhopal Urban,23.23056,77.40667,4.72
+P03,Pre-Monsoon 2022,Bhopal Urban,23.26611,77.39833,2.9
+P04,Pre-Monsoon 2022,Bhopal Urban,23.26667,77.43333,1.51
+P05,Pre-Monsoon 2022,Bhopal Urban,23.27667,77.37639,4.01
+P06,Pre-Monsoon 2022,Bhopal Urban,23.27833,77.40444,3.11
+P07,Pre-Monsoon 2022,Chichli,23.20889,77.37556,5.11
+N01,November 2022,Chichli Dug Well,23.20889,77.37556,6.12
+N02,November 2022,Misrod (D) Bore Well Piezometer,23.16111,77.46889,3.28
