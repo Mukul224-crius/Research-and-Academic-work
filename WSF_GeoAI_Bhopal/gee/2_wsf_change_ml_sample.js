@@ -9,7 +9,7 @@ var studyArea = ee.FeatureCollection('projects/seraphic-plexus-492407-m0/assets/
 
 // Roads: set USE_ROADS = true only after uploading the roads shapefile
 // as asset 'Bhopal_major_roads' in the same project.
-var USE_ROADS = false;
+var USE_ROADS = true;
 var roadsPath = 'projects/seraphic-plexus-492407-m0/assets/Bhopal_major_roads';
 
 var cbd = ee.Geometry.Point([77.4005, 23.2340]);   // New Market (approx.) - check yellow dot
