@@ -1,0 +1,5 @@
+density_class,interval_builtup_pct_2019,cells,cell_area_km2,new_km2,loss_km2,share_of_new_builtup_pct
+Very low,<10,255,186.266,2.447,6.246,26.987
+Low,10-<25,102,92.046,3.715,18.215,40.961
+Medium,25-<50,85,82.79,2.244,26.815,24.747
+High,>=50,50,49.964,0.663,15.742,7.305

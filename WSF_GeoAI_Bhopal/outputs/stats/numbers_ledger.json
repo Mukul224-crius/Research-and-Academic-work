@@ -1,0 +1,56 @@
+{
+  "boundary": {
+    "area_km2_raster": 411.07,
+    "area_km2_vector": 411.36
+  },
+  "wsf": {
+    "built_2015_km2": 140.1,
+    "built_2019_km2": 82.15,
+    "built_fraction_2015_pct": 34.08,
+    "built_fraction_2019_pct": 19.98,
+    "new_builtup_km2": 9.07,
+    "loss_km2": 67.02,
+    "net_change_km2": -57.95,
+    "net_growth_pct": -41.36,
+    "gross_new_as_pct_of_2015": 6.47,
+    "note": "net change = new - loss; report both, do not call net change 'expansion'"
+  },
+  "obf": {
+    "count": 479947,
+    "min_confidence": 0.65,
+    "total_footprint_km2": 46.22,
+    "mean_area_m2": 96.3,
+    "median_area_m2": 60.28,
+    "footprint_cover_pct_of_boundary": 11.24
+  },
+  "kde": {
+    "bandwidth_m": 1000.0,
+    "min": 0.0,
+    "max": 6415.12,
+    "mean": 1149.57,
+    "sd": 1212.88,
+    "median": 704.51,
+    "pct_cells_gt0": 99.55,
+    "units": "buildings per km2",
+    "kernel": "quartic",
+    "eval_cells_100m": 41142
+  },
+  "grid": {
+    "cells": 492,
+    "partial_cells_lt_1km2": 160,
+    "class_basis": "WSF 2019 built-up density (% of clipped cell area), Eq. 5",
+    "class_intervals_pct": {
+      "Very low": "<10",
+      "Low": "10-<25",
+      "Medium": "25-<50",
+      "High": ">=50"
+    },
+    "share_of_new_builtup_pct": {
+      "Very low": 26.99,
+      "Low": 40.96,
+      "Medium": 24.75,
+      "High": 7.31
+    },
+    "grid_new_km2_check": 9.07
+  }
+}
