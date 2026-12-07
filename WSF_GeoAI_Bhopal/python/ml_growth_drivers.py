@@ -1,7 +1,7 @@
 """
 Bhopal WSF GeoAI paper - explainable ML of built-up growth drivers (2015 -> 2019).
 
-Input : bhopal_ml_sample.csv          (from gee/01_wsf_change_and_ml_sample.js)
+Input : bhopal_ml_sample.csv          (from gee/2_wsf_change_ml_sample.js)
         bhopal_predict_grid_100m.csv  (optional, same script; for the probability map)
 Output: outputs/ml/  - metrics tables, SHAP figures, probability map, model comparison
 
@@ -102,6 +102,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
 
     df = pd.read_csv(a.sample)
+    if "dist_road_m" not in df.columns:      # GEE Script 2 run with USE_ROADS = false
+        FEATURES.pop("dist_road_m")
+        print("NOTE: no dist_road_m column - model runs without the road predictor")
     missing = [c for c in list(FEATURES) + ["label", "block_id"] if c not in df.columns]
     if missing:
         raise SystemExit(f"Missing columns in sample CSV: {missing}")

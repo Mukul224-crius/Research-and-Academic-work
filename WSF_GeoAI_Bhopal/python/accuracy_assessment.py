@@ -6,7 +6,7 @@ https://doi.org/10.1016/j.rse.2014.02.015 : stratified random sample,
 error matrix, user's/producer's/overall accuracy, and area-adjusted
 class areas with 95 % confidence intervals.
 
-Inputs (from gee/02_accuracy_assessment_points.js and gee/01_...js):
+Inputs (from gee/3_accuracy_points.js and gee/2_wsf_change_ml_sample.js):
   --points  bhopal_accuracy_points.csv   with ref_2015, ref_2019 filled (0/1)
   --key     bhopal_accuracy_key.csv      pt_id -> map_class
   --areas   bhopal_wsf_change_areas.csv  change_class -> area_km2

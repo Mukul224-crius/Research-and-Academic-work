@@ -15,10 +15,10 @@ Earth Engine, and only small CSV tables come out of it. Python then runs on thos
 | # | Where | File | Produces |
 |---|---|---|---|
 | 1 | GEE: upload assets | the BMC boundary shapefile and a major-roads shapefile (OSM via QGIS QuickOSM) | `users/<you>/BMC_boundary`, `users/<you>/Bhopal_major_roads` |
-| 2 | GEE | `gee/01_wsf_change_and_ml_sample.js` | `bhopal_wsf_change_areas.csv`, `bhopal_ml_sample.csv`, `bhopal_predict_grid_100m.csv` |
-| 3 | GEE | `gee/02_accuracy_assessment_points.js` | `bhopal_accuracy_points.csv`, `bhopal_accuracy_key.csv`, `bhopal_accuracy_points_kml.kml` |
+| 2 | GEE | `gee/2_wsf_change_ml_sample.js` | `bhopal_wsf_change_areas.csv`, `bhopal_ml_sample.csv`, `bhopal_predict_grid_100m.csv` |
+| 3 | GEE | `gee/3_accuracy_points.js` | `bhopal_accuracy_points.csv`, `bhopal_accuracy_key.csv`, `bhopal_accuracy_points_kml.kml` |
 | 4 | Google Earth Pro, by hand | open the KML and use the historical-imagery slider | fill `ref_2015` and `ref_2019` (0/1) for each point, **without looking at the WSF map** |
-| 3b | GEE | `gee/03_obf_centroids_and_grid_stats.js` | boundary totals, 1 km grid stats, OBF centroids, 100 m KDE points |
+| 3b | GEE | `gee/1_boundary_grid_buildings_kde.js` | boundary totals, 1 km grid stats, OBF centroids, 100 m KDE points |
 | 4b | Python | `python/descriptive_stats_and_kde.py` | `numbers_ledger.json`: **the only source of numbers for the manuscript**, plus density-class table and KDE bandwidth sensitivity |
 | 5 | Python | `python/ml_growth_drivers.py` | spatial vs random CV comparison, SHAP drivers, susceptibility map |
 | 6 | Python | `python/accuracy_assessment.py` | error matrix, user's/producer's/overall accuracy, area-adjusted areas with 95 % CI |

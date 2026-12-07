@@ -17,7 +17,7 @@ Definitions (state these in the Methods section):
                              evaluated on a 100 m grid inside the boundary, in
                              buildings per km2:  f(s) = sum 3/(pi h^2) (1 - d^2/h^2)^2,  d < h
 
-Inputs: the four CSVs from gee/03_obf_centroids_and_grid_stats.js
+Inputs: the four CSVs from gee/1_boundary_grid_buildings_kde.js
 """
 import argparse
 import json

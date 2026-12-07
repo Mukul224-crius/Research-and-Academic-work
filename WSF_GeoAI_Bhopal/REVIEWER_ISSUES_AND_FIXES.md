@@ -31,7 +31,7 @@ an inference from the reported numbers and must be confirmed by recomputing on t
 **Fix.** The mean and SD of the 0/255 class codes are dropped completely. They describe the
 coding, not urban form (CLAUDE.md lesson). The paper reports built-up **area (km²)** and **built-up
 fraction (%)** for both years over the **same** boundary, plus gross new, loss and net change
-separately. → `gee/03_...js` (boundary totals) and `numbers_ledger.json`
+separately. → `gee/1_boundary_grid_buildings_kde.js` (boundary totals) and `numbers_ledger.json`
 
 ## Q3. KDE SD 341.45 or 342.45?
 
@@ -49,7 +49,7 @@ the "bandwidth fixed a priori" limitation. Every reported value comes from one f
 | Numbers typed by hand into text, tables and figures | All numbers come from `outputs/stats/numbers_ledger.json` and ML/accuracy outputs. The manuscript quotes only these. |
 | Fig. 4 infographic (violins 40–100 against a 0–255 range, "Valid pixels 2024", typo) | Removed. Figures are rebuilt with matplotlib from the output CSVs. |
 | "Expansion" used for net change | Report gross new built-up, loss and net change separately. |
-| Accuracy never assessed | Blind stratified reference sample and Olofsson error matrix (`gee/02`, `python/accuracy_assessment.py`). |
+| Accuracy never assessed | Blind stratified reference sample and Olofsson error matrix (`gee/3_accuracy_points.js`, `python/accuracy_assessment.py`). |
 | Reference numbering off by 1–2 | Rebuild the reference list. |
 | Placeholders, typos, "Kernel KDE", "aerial", locality names | Full language edit. One fixed term list: *built-up area*, *built-up density*, *KDE intensity*, *new built-up*, *loss*. |
 | Claimed revisions not visible in the manuscript | The response letter cites exact line numbers in the new manuscript for every change. |
