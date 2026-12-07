@@ -1,0 +1,9 @@
+{
+  "rows_in_file": 10000,
+  "rows_used": 10000,
+  "class_counts": {
+    "0": 5000,
+    "1": 5000
+  },
+  "spatial_blocks": 133
+}

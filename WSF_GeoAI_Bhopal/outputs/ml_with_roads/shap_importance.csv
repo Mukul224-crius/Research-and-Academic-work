@@ -1,0 +1,13 @@
+feature,mean_abs_shap
+Distance to 2015 built-up (m),0.7884361
+NDVI 2015,0.7495442
+NDBI 2015,0.62204045
+Night-time lights 2015,0.23326449
+Built-up fraction 2015 (1 km),0.22466496
+Distance to city centre (m),0.20536204
+Elevation (m),0.20241702
+Distance to water body (m),0.18272516
+Distance to major road (m),0.1824422
+Population 2015 (per 100 m cell),0.18068385
+Built-up fraction 2015 (500 m),0.14571635
+Slope (deg),0.07406734
