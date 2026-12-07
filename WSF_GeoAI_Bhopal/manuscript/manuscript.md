@@ -1,0 +1,367 @@
+---
+title: "Separating product-version artefacts from real built-up growth: a cross-product consistency check and explainable machine learning of settlement expansion in Bhopal, India"
+---
+
+# Highlights
+
+- Differencing WSF 2015 and WSF 2019 suggests a 67 km² built-up "loss" in Bhopal.
+- GHSL and Open Buildings indicate this "loss" is mostly a product-version artefact.
+- GHSL shows built-up surface grew by 5.4 % (2015–2020), with no 1 km cell declining.
+- XGBoost predicts where new built-up appeared (spatial-block CV AUC = 0.86).
+- Nearness to existing built-up land and low 2015 vegetation drove new growth.
+
+# Abstract
+
+Settlement products are often differenced to measure urban growth, even across product versions. We test this in Bhopal Municipal Corporation, India (411 km²). Differencing World Settlement Footprint (WSF) 2015 and WSF 2019 gives 9.07 km² of new settlement but also 67.02 km² of "loss", a net decline of 57.95 km². This is implausible for a growing state capital.
+
+We compared both WSF layers with two independently produced products: GHS-BUILT-S R2023A (GHSL) and Google Open Buildings v3. GHSL built-up surface rose from 49.93 to 52.64 km² between 2015 and 2020 (+5.4 %), with an increase in 92.7 % of 1 km cells and a decrease in none. At 500 stratified points, 70.7 % of WSF "loss" points still had at least 10 % GHSL built-up surface in 2020. Most apparent loss therefore reflects the product-version change, not demolition. These figures measure agreement between products, not accuracy.
+
+We then modelled where new WSF built-up appeared, using twelve predictors from 2015 or earlier. Under spatial-block cross-validation, XGBoost reached an AUC of 0.857, Random Forest 0.851 and logistic regression 0.823. Random cross-validation inflated the tree-model AUC by about 0.05. SHAP analysis showed that growth was concentrated within about 100 m of existing built-up land and on sparsely vegetated land. We also report a reproducible quartic kernel density surface of 479,947 building footprints and a map of relative growth susceptibility.
+
+The workflow shows how to check multi-version settlement products before change analysis.
+
+**Keywords:** World Settlement Footprint; GHSL; urban growth; explainable machine learning; SHAP; spatial cross-validation
+
+# 1. Introduction
+
+Cities in India are growing fast. Planners need reliable, repeatable measures of where built-up land is expanding (Taubenböck et al., 2009; Seto et al., 2012). Global settlement layers derived from satellite data have made such measures cheap to produce. Examples include the World Settlement Footprint (WSF) (Marconcini et al., 2020), the Global Human Settlement Layer (GHSL) (Pesaresi and Politis, 2023) and building-footprint datasets such as Google Open Buildings (Sirko et al., 2021). A common shortcut is to take two releases of the same product family, subtract them, and report the difference as growth.
+
+That shortcut assumes the two releases measure the same thing in the same way. WSF 2015 and WSF 2019 do not. WSF 2015 was derived from multitemporal Landsat-8 and Sentinel-1 imagery from 2014–2015 (Marconcini et al., 2020). WSF 2019 was derived from Sentinel-1 and Sentinel-2 imagery from 2019 (Marconcini et al., 2021). Differences in input sensors, resolution and classification can produce apparent change where none occurred. Without an independent check, these artefacts are hard to separate from real change. Best practice for change maps is a reference sample with a documented design and an error matrix (Olofsson et al., 2014; Stehman and Foody, 2019). Many city-scale studies have no such sample. They still need a way to tell whether a mapped change is plausible.
+
+A second gap concerns explanation. Machine-learning models of urban growth are increasingly paired with Shapley additive explanations (SHAP) to show which conditions favour new construction (Lundberg et al., 2020). Such models are usually evaluated by random cross-validation. When nearby pixels resemble each other, random splits put near-duplicate pixels in both training and test folds. This inflates reported performance (Roberts et al., 2017; Ploton et al., 2020). Spatial-block cross-validation gives a more honest estimate, but it is still not standard in urban-growth studies.
+
+This paper addresses both gaps for Bhopal, the capital of Madhya Pradesh, India. Its objectives are to:
+
+1. quantify settlement change in WSF 2015 and WSF 2019 over a fixed 411 km² municipal boundary, and check the change classes against two independent products (GHSL and Google Open Buildings) using a cross-product consistency check;
+2. describe the present-day building pattern with a reproducible kernel density surface and density classes defined by one explicit rule;
+3. model where new built-up land appeared between 2015 and 2019 with three learners, using spatial-block cross-validation, and explain the best model with SHAP.
+
+Every number in the paper is generated by scripts in one run and stored in a single file of results, which the text quotes (see Data availability). This was done to keep all reported values internally consistent.
+
+# 2. Study area and data
+
+## 2.1 Study area
+
+The study area is the Bhopal Municipal Corporation (BMC) area in central India, between about 77.26° and 77.53° E and 23.11° and 23.34° N (Fig. 1). The boundary polygon covers 411.36 km² in the vector data and 411.07 km² as the area of the 10 m raster cells whose centres fall inside it. All raster areas and percentages below use the raster value. The city lies on an undulating plateau. Elevation of the non-built 100 m cells ranges from 440 to 616 m (SRTM). The Upper Lake (Bhojtal) lies on the western side of the core.
+
+**Fig. 1.** [PLACEHOLDER: location map prepared by the authors in QGIS. Panels: (a) India with Madhya Pradesh highlighted; (b) Madhya Pradesh with Bhopal district; (c) BMC boundary over a basemap with major roads and the Upper Lake. Include a scale bar, north arrow, graticule (WGS 84) and the basemap source.]
+
+## 2.2 Data
+
+Table 1 lists the datasets. All were accessed in Google Earth Engine (GEE) (Gorelick et al., 2017). The exception is the road network, which was extracted from OpenStreetMap (OSM) in QGIS and uploaded as an asset. All analysis was done in UTM zone 43N (EPSG:32643).
+
+**Table 1.** Datasets used. "Role" states whether a dataset is analysed directly, used only for the consistency check, or used as a model predictor.
+
+| Dataset (exact product / GEE ID) | Nominal resolution | Date | Role | Reference |
+|---|---|---|---|---|
+| WSF 2015 v1 (`DLR/WSF/WSF2015/v1`) | 10 m | 2014–2015 | Settlement extent, change target | Marconcini et al. (2020) |
+| WSF 2019 (`projects/sat-io/open-datasets/WSF/WSF_2019`, community catalogue copy of the DLR product) | 10 m | 2019 | Settlement extent, change target | Marconcini et al. (2021) |
+| GHS-BUILT-S R2023A, epochs 2015 and 2020 (`JRC/GHSL/P2023A/GHS_BUILT_S`, band `built_surface`) | 100 m | 2015, 2020 | Consistency check | Pesaresi and Politis (2023) |
+| Google Open Buildings v3 polygons, confidence ≥ 0.65 (`GOOGLE/Research/open-buildings/v3/polygons`) | Vector | c. 2023 release | Consistency check; KDE | Sirko et al. (2021) |
+| Landsat-8 Collection 2 Level-2 surface reflectance (`LANDSAT/LC08/C02/T1_L2`), Jan–May 2015 median | 30 m | 2015 | NDVI, NDBI predictors | USGS |
+| VIIRS DNB annual composite V2.1 (`NOAA/VIIRS/DNB/ANNUAL_V21`), band `average` | ~500 m | 2015 | Night-time lights predictor | Elvidge et al. (2021) |
+| WorldPop population count (`WorldPop/GP/100m/pop`, IND) | 100 m | 2015 | Population predictor | Tatem (2017) |
+| SRTM 1 arc-second (`USGS/SRTMGL1_003`) | 30 m | 2000 | Elevation, slope | Farr et al. (2007) |
+| JRC Global Surface Water v1.4 (`JRC/GSW1_4/GlobalSurfaceWater`), occurrence ≥ 50 % | 30 m | 1984–2021 | Distance-to-water predictor | Pekel et al. (2016) |
+| OpenStreetMap roads (key `highway`, 2,078 features, QuickOSM) | Vector | Extracted 2026 | Distance-to-road predictor | Haklay and Weber (2008) |
+| BMC boundary (`Reproject` asset) | Vector | [authors: give source and date] | Study area | [authors to supply] |
+
+Each product's native grid was kept where possible. The WSF layers were evaluated at 10 m in UTM. GHSL sums were computed on the native GHSL 100 m Mollweide grid, so they were not resampled. Predictors were sampled at 10 m for model training and at 100 m for the susceptibility map. This means coarse predictors (night-time lights, population) were repeated across many fine cells; their native resolution is given in Table 1.
+
+# 3. Methods
+
+Fig. 2 summarises the workflow.
+
+## 3.1 Settlement area and change classes
+
+WSF pixels with a non-zero value were treated as settlement. Pixels outside the WSF footprint (NoData) were set to non-settlement, and every pixel was clipped to the BMC boundary. This means a pixel is classed as non-settlement only if it lies inside the boundary. Statistics are not computed on the 0/255 class codes; only areas are reported.
+
+Each 10 m pixel was assigned one of four classes: stable non-built (0 in both years), stable built-up (1 in both), new built-up (0 in 2015, 1 in 2019) and loss (1 in 2015, 0 in 2019). The area of class *k* is the sum of the areas of its pixels:
+
+$$A_k = \sum_{i=1}^{N} a_i \, \mathbb{1}\left[c_i = k\right]$$
+
+where $a_i$ is the area of pixel *i* in km² (from `ee.Image.pixelArea`), $c_i$ is its class and $\mathbb{1}[\cdot]$ is the indicator function. Net change is reported as new minus loss. Gross gain and loss are always reported alongside it.
+
+## 3.2 Built-up density and density classes
+
+A 1 km grid aligned to UTM was laid over the boundary and clipped to it. This gave 492 cells, of which 160 are partial cells smaller than 1 km². For each cell *j*, built-up density was computed as
+
+$$D_j = \frac{B_j}{S_j} \times 100$$
+
+where $B_j$ is the settlement area in the cell (km²) and $S_j$ is the clipped cell area (km²). Dividing by the clipped area, not by 1 km², keeps edge cells comparable with interior cells. Cells were placed in four fixed classes of $D_j$ for 2019: very low (< 10 %), low (10 to < 25 %), medium (25 to < 50 %) and high (≥ 50 %). The class rule uses only Eq. (2). It does not use the kernel density surface of Section 3.3, which is in different units.
+
+The same grid was used to sum GHSL built-up surface. Because GHSL measures the area of building and sealed surface in each 100 m cell, not settlement extent, its density values are naturally lower than the WSF values.
+
+## 3.3 Kernel density of building locations
+
+The centroids of 479,947 Open Buildings polygons (confidence ≥ 0.65) inside the boundary were smoothed with a quartic (biweight) kernel (Silverman, 1986). The density was evaluated at the centres of 41,142 cells of 100 m inside the boundary:
+
+$$\hat{f}(s) = \sum_{i:\, d_{is} < h} \frac{3}{\pi h^{2}} \left(1 - \frac{d_{is}^{2}}{h^{2}}\right)^{2} \times 10^{6}$$
+
+where $d_{is}$ is the distance (m) from centroid *i* to evaluation point *s*, and $h$ is the bandwidth (m). The factor $10^6$ converts buildings per m² to buildings per km². The kernel integrates to one, so $\hat{f}$ sums to the building count when integrated over the plane. The main bandwidth is 1000 m. Sensitivity was tested at 500, 750, 1500 and 2000 m. The surface describes where buildings are in the c. 2023 imagery. It is a count density and says nothing about building height or floor area.
+
+## 3.4 Cross-product consistency check
+
+No independent reference labels were collected. As a substitute, we checked how far the WSF change classes agree with two products made by other teams with other methods. In total, 500 points were drawn by stratified random sampling within the WSF change classes (150 stable non-built, 125 stable built-up, 150 new, 75 loss; seed 2026). At each point we recorded:
+
+- the GHSL built-up surface in 2015 and 2020 for the 100 m cell containing the point, expressed as a percentage of the cell;
+- whether any Open Buildings polygon lay within 10 m of the point.
+
+For class *k* with $n_k$ points, the share of points that product *P* marks as built is
+
+$$C_{k}^{P} = \frac{100}{n_k} \sum_{i=1}^{n_k} \mathbb{1}\left[P_i = \text{built}\right]$$
+
+GHSL was counted as built at three thresholds of cell built-up share (> 0 %, ≥ 10 %, ≥ 20 %). The ≥ 10 % threshold is used in the text, and the rest are given in Supplementary Table S1. At the grid level, Spearman rank correlations were computed between WSF and GHSL densities and changes over the 492 cells.
+
+All three products may be wrong in the same place. $C_k^P$ therefore measures agreement between products, not correctness. It is not an accuracy figure in the sense of Olofsson et al. (2014) and is not reported as one. The timing also differs: GHSL describes 2015 and 2020, and Open Buildings describes the c. 2023 release. A WSF "new" point that carries a building in 2023 is therefore consistent with growth, but not proof that growth happened in 2015–2019.
+
+## 3.5 Machine learning of growth location
+
+**Target and sample.** The model asks: among pixels not built up in WSF 2015, which became built up in WSF 2019? The sample has 5,000 pixels from each outcome (stratified, seed 42, 10 m). Because the classes are balanced, the model output is a relative susceptibility score, not a calibrated probability.
+
+**Predictors.** Twelve predictors describe conditions in 2015 or earlier:
+
+- settlement share within 500 m and 1 km;
+- distance to the nearest 2015 settlement pixel;
+- distance to the nearest major road;
+- distance to the city centre (New Market, 77.4005° E, 23.2340° N);
+- distance to permanent water;
+- elevation and slope;
+- NDVI and NDBI (Zha et al., 2003);
+- night-time light radiance;
+- population.
+
+Open Buildings was deliberately excluded. Its c. 2023 imagery already shows the buildings that went up in 2015–2019, so using it would leak the outcome into the predictors. The OSM roads are a present-day extract. Roads built after 2015 may therefore act partly as a sign of growth rather than a cause; Section 5.3 discusses this.
+
+**Models and validation.** Three learners were compared: logistic regression on standardised predictors (baseline), Random Forest (Breiman, 2001; 500 trees, minimum leaf size 5) and XGBoost (Chen and Guestrin, 2016; 400 trees, depth 5, learning rate 0.05, subsample and column sample 0.8). Each was tested in two ways:
+
+- **Spatial-block cross-validation:** a five-fold GroupKFold over 2 km × 2 km blocks (133 blocks contained samples), so test pixels are never in the same block as training pixels (Roberts et al., 2017).
+- **Random stratified five-fold cross-validation:** used only as a reference, to show how much random splitting inflates scores.
+
+The metrics are area under the ROC curve (AUC), F1 score, overall agreement and Cohen's kappa at a 0.5 cut-off. Kappa is reported for comparison with earlier work, not as the main metric (Pontius and Millones, 2011).
+
+**Explanation and mapping.** The final XGBoost model was fitted to all 10,000 samples. It was explained with TreeExplainer SHAP values (Lundberg et al., 2020) for a random subset of 3,000 samples. SHAP splits each prediction, in log-odds, into a baseline plus one contribution per predictor:
+
+$$g(\mathbf{x}) = \phi_0 + \sum_{m=1}^{M} \phi_m(\mathbf{x})$$
+
+Here $g(\mathbf{x})$ is the model's log-odds output, $\phi_0$ is the mean output and $\phi_m$ is the contribution of predictor *m*. Predictor importance is the mean of $|\phi_m|$. The model was then applied to every 100 m cell that was non-built in 2015 and had complete predictor values, to map relative growth susceptibility.
+
+# 4. Results
+
+## 4.1 Settlement area: WSF compared with GHSL
+
+WSF records 140.10 km² of settlement in 2015 (34.08 % of the boundary) and 82.15 km² in 2019 (19.98 %) (Table 2). Taken at face value, Bhopal gained 9.07 km² of new settlement and lost 67.02 km². That is a net change of −57.95 km², or −41.36 %.
+
+GHSL gives a very different picture. Built-up surface rose from 49.93 km² in 2015 to 52.64 km² in 2020, a change of +2.71 km² (+5.43 %). It increased in 92.7 % of the 1 km cells and decreased in none. Open Buildings footprints cover 46.22 km² (11.24 % of the boundary). This is close in size to GHSL built-up surface, as expected, since both measure roofed or sealed area.
+
+The two products measure different things. WSF maps settlement extent, while GHSL maps the built surface inside each cell. Their absolute areas are therefore not directly comparable, but their directions of change should agree, and they do not. The spatial patterns, however, match well (Fig. 3). Ranked over the 492 cells, WSF 2019 density and GHSL 2020 density are almost perfectly correlated (Spearman ρ = 0.988). This means WSF 2019 places settlement in the right cells but maps a smaller extent than WSF 2015 within them.
+
+**Table 2.** Built-up area within the BMC boundary (411.07 km²). WSF areas are settlement extent; GHSL areas are built-up surface. "–" means the measure is not defined for that product.
+
+| Measure | WSF 2015 | WSF 2019 | GHSL 2015 | GHSL 2020 | Open Buildings v3 |
+|---|---|---|---|---|---|
+| Built-up area (km²) | 140.10 | 82.15 | 49.93 | 52.64 | 46.22 (footprints) |
+| Share of boundary (%) | 34.08 | 19.98 | 12.15 | 12.81 | 11.24 |
+| New built-up (km²) | – | 9.07 | – | – | – |
+| Loss (km²) | – | 67.02 | – | – | – |
+| Net change (km²) | – | −57.95 | – | +2.71 | – |
+
+Fig. 4 maps the change. WSF "loss" lies mostly in the dense core. Weighted by area, the cells where loss occurs have a mean WSF 2015 density of 62.6 %, more than twice the grid average of 29.3 %. Over the grid, the amount of loss is strongly rank-correlated with GHSL 2015 built-up density (ρ = 0.914). WSF new built-up and GHSL gain occur in moderately built cells, with area-weighted mean WSF 2015 densities of 34.1 % and 29.4 %. They are also rank-correlated with each other (ρ = 0.855). The loss is therefore greatest where the city is most solidly built, which is the reverse of what demolition-driven change would look like.
+
+## 4.2 Cross-product consistency of the WSF change classes
+
+Fig. 5 and Table 3 show how often GHSL and Open Buildings mark each WSF class as built. For stable non-built points, both rarely do: 7.3 % for both GHSL and Open Buildings. For stable built-up points, both nearly always do: 98.4 % for GHSL and 92.8 % for Open Buildings. These two classes are therefore highly consistent across products.
+
+New built-up points are also mostly confirmed. 80.7 % have an Open Buildings footprint within 10 m, and 73.3 % reach the GHSL ≥ 10 % threshold in 2020, against 50.7 % in 2015. GHSL built-up surface increased between 2015 and 2020 at 54.0 % of these points, more than in any other class.
+
+Loss points behave differently. 70.7 % still have GHSL built-up surface of at least 10 % in 2020. GHSL increased at 14.7 % of loss points, but there is no sign of the broad decline that real loss would produce. 46.7 % still have a building within 10 m in Open Buildings. Taken together, the two independent products indicate that most of the 67.02 km² of WSF "loss" is built-up land that WSF 2019 does not map as settlement, rather than land that stopped being built-up. The shares are measures of agreement (Section 3.4).
+
+**Table 3.** Share of sample points per WSF change class that each independent product marks as built (%). Full results at all three GHSL thresholds are in Supplementary Table S1.
+
+| WSF class | n | Open Buildings within 10 m | GHSL 2015 ≥ 10 % | GHSL 2020 ≥ 10 % | GHSL increased 2015→2020 | GHSL 2020 median built-up (% of cell) |
+|---|---|---|---|---|---|---|
+| Stable non-built | 150 | 7.3 | 6.7 | 7.3 | 21.3 | 0.0 |
+| Stable built-up | 125 | 92.8 | 98.4 | 98.4 | 4.0 | 42.0 |
+| New built-up | 150 | 80.7 | 50.7 | 73.3 | 54.0 | 18.4 |
+| Loss | 75 | 46.7 | 69.3 | 70.7 | 14.7 | 17.1 |
+
+## 4.3 Building density and density classes
+
+The kernel density surface (Fig. 6a) has a mean of 1,149.57 buildings per km² (SD 1,212.88; median 704.51; maximum 6,415.12) at h = 1000 m, and is non-zero in 99.55 % of the 41,142 cells. The highest values are in the old city east of the Upper Lake (peak near 77.40° E, 23.27° N), with secondary peaks in neighbourhoods to its north and north-east. Table 4 shows that the choice of bandwidth changes the peak and spread a great deal. The maximum falls from 8,647.13 at 500 m to 4,709.96 at 2000 m. The mean changes by less than 3 %, from 1,158.05 to 1,132.67, as it should when the kernel integrates to one. Peak KDE values should therefore be quoted only together with their bandwidth.
+
+**Table 4.** Sensitivity of the quartic kernel density surface (buildings per km²) to the bandwidth *h*.
+
+| h (m) | Min | Max | Mean | SD | Median | Cells > 0 (%) |
+|---|---|---|---|---|---|---|
+| 500 | 0.00 | 8,647.13 | 1,158.05 | 1,417.22 | 581.51 | 96.15 |
+| 750 | 0.00 | 7,461.42 | 1,153.78 | 1,294.70 | 658.02 | 98.60 |
+| 1000 | 0.00 | 6,415.12 | 1,149.57 | 1,212.88 | 704.51 | 99.55 |
+| 1500 | 0.00 | 5,323.55 | 1,141.29 | 1,103.94 | 759.79 | 100.00 |
+| 2000 | 0.33 | 4,709.96 | 1,132.67 | 1,029.00 | 792.93 | 100.00 |
+
+Table 5 and Fig. 6b give the density classes of Eq. (2). Over half the cells (255 of 492) are very low density, mostly at the rural edge. The low-density class (10 to < 25 %) received the largest share of WSF new built-up: 3.715 km², or 40.96 % of the total. The very-low class received 26.99 % and the medium class 24.75 %. The high-density class, already near saturation, received only 7.31 %. Most WSF "loss" lies in the medium and high classes (26.815 and 15.742 km²), consistent with Section 4.1. Because the classes are based on WSF 2019 extent, they are conservative. Section 4.1 suggests WSF 2019 under-maps settlement in dense cells, so some medium cells would probably be high under WSF 2015 or GHSL.
+
+**Table 5.** Built-up density classes (Eq. 2, WSF 2019) on the 1 km grid, with the WSF new built-up and loss area in each class.
+
+| Class | Built-up density (%) | Cells | Cell area (km²) | New built-up (km²) | Share of new built-up (%) | Loss (km²) |
+|---|---|---|---|---|---|---|
+| Very low | < 10 | 255 | 186.27 | 2.447 | 26.99 | 6.246 |
+| Low | 10 to < 25 | 102 | 92.05 | 3.715 | 40.96 | 18.215 |
+| Medium | 25 to < 50 | 85 | 82.79 | 2.244 | 24.75 | 26.815 |
+| High | ≥ 50 | 50 | 49.96 | 0.663 | 7.31 | 15.742 |
+| Total | | 492 | 411.07 | 9.07 | 100 | 67.02 |
+
+## 4.4 Model performance
+
+Under spatial-block cross-validation, the two tree models outperformed logistic regression (Table 6, Fig. 7a). XGBoost reached an AUC of 0.857 ± 0.011 and Random Forest 0.851 ± 0.014, against 0.823 ± 0.019 for logistic regression. The two tree models are nearly tied: their F1, overall agreement and kappa all lie within one standard deviation of each other. Random cross-validation raised the tree-model AUCs to 0.900–0.902 and kappa from 0.539 to 0.636–0.647. For logistic regression the rise was small (AUC 0.823 to 0.829). The flexible models gain most from random splits because they can memorise local, spatially correlated patterns. This shows why spatial blocking matters when reporting performance.
+
+**Table 6.** Five-fold cross-validated performance (mean ± SD across folds) of the three models for predicting new WSF built-up, 2015–2019 (n = 10,000; 0.5 cut-off).
+
+| Model | CV scheme | AUC | F1 | Overall agreement | Kappa |
+|---|---|---|---|---|---|
+| Logistic regression | Spatial block | 0.823 ± 0.019 | 0.755 ± 0.032 | 0.751 ± 0.026 | 0.499 ± 0.052 |
+| Random Forest | Spatial block | 0.851 ± 0.014 | 0.763 ± 0.027 | 0.770 ± 0.018 | 0.539 ± 0.036 |
+| XGBoost | Spatial block | 0.857 ± 0.011 | 0.759 ± 0.028 | 0.770 ± 0.016 | 0.539 ± 0.033 |
+| Logistic regression | Random | 0.829 ± 0.005 | 0.762 ± 0.003 | 0.756 ± 0.003 | 0.512 ± 0.006 |
+| Random Forest | Random | 0.900 ± 0.005 | 0.823 ± 0.003 | 0.818 ± 0.003 | 0.636 ± 0.005 |
+| XGBoost | Random | 0.902 ± 0.004 | 0.827 ± 0.005 | 0.824 ± 0.004 | 0.647 ± 0.008 |
+
+## 4.5 Drivers of growth location
+
+Three predictors dominate the SHAP ranking (Fig. 7b): distance to 2015 built-up land (mean |SHAP| = 0.79), NDVI (0.75) and NDBI (0.62). The rest each contribute between 0.07 and 0.23. Night-time lights, settlement share within 1 km, distance to the city centre, elevation, distance to water, distance to roads and population form a flat middle group. Slope ranks lowest.
+
+The dependence plots (Fig. 8) show the direction of each effect:
+
+- **Distance to 2015 built-up** (Fig. 8a): the contribution is strongly positive within about 60 m of existing settlement, turns negative at around 100 m, and keeps falling to about −2 log-odds beyond 1 km. New settlement was overwhelmingly infill and edge growth.
+- **NDVI** (Fig. 8b): growth was favoured where NDVI was below about 0.3 (bare or sparsely vegetated land) and disfavoured on dense vegetation.
+- **NDBI** (Fig. 8c): the effect is an inverted U, peaking near zero. Neither strongly built-up nor clearly non-built surfaces in 2015 were the most likely to convert; mixed, transitional surfaces were.
+- **Night-time lights** (Fig. 8d): the contribution is negative in the darkest areas, which are mostly farmland and forest at the edge, and positive at moderate radiance.
+
+The road predictor contributes little on its own (0.18). Its effect is probably shared with the distance-to-built-up and night-time-light predictors, which are spatially correlated with it.
+
+## 4.6 Growth susceptibility
+
+Fig. 9 maps relative growth susceptibility for the 20,085 cells of 100 m that were non-built in 2015 and had complete predictor values. The remaining cells were either built-up in 2015 or lacked predictor data, mainly over the Upper Lake. Scores are skewed toward low values: mean 0.212, median 0.118. 13.5 % of cells score ≥ 0.5 and 5.8 % score ≥ 0.7. High-scoring cells form narrow bands along the edges of existing built-up land, with larger clusters at the north-western and south-eastern fringes. Because the training sample was balanced, the scores rank locations relative to each other. They are not probabilities that a cell will be built on.
+
+# 5. Discussion
+
+## 5.1 Why naive differencing fails here
+
+Taken at face value, WSF 2015 and WSF 2019 say Bhopal lost two-fifths of its settlement extent in four years. Three lines of evidence point instead to a change in product version:
+
+- an independent product built with one consistent method shows a small increase, in nearly every cell, with no cell declining;
+- the "loss" is concentrated in the densest, most established cells, where demolition at that scale is implausible;
+- most loss points are still built-up in GHSL, and about half still carry a building footprint years later.
+
+The likely cause is the change of input data and method between the releases (Section 1). We cannot attribute the difference to a specific step in the WSF processing chain, and we do not claim WSF 2019 is wrong everywhere. Its spatial ranking agrees almost perfectly with GHSL (ρ = 0.988). What the evidence does show is that the two releases should not be differenced without a check. Any study that reports net settlement change from these two layers would report a decline for a growing city. The same risk applies to any pair of products whose inputs differ.
+
+The ≈ 9 km² of WSF new built-up is better supported. Most new points have a building nearby in 2023 and an increase in GHSL surface, and new built-up is spatially correlated with GHSL gain. Even so, the absolute size of WSF growth cannot be taken as exact. The same change in method that produced spurious loss may also have produced some spurious gain, and inflated or deflated real gain.
+
+## 5.2 What the model adds
+
+The model shows that settlement growth in Bhopal between 2015 and 2019 was mostly compact and edge-hugging. The dominant effect of distance to existing built-up land, and the preference for sparsely vegetated land, fit the pattern of plot-by-plot infill on the urban fringe common in Indian cities (Taubenböck et al., 2009). The moderate importance of the city-centre and road predictors suggests that in this period, local proximity mattered more than large-scale accessibility.
+
+The gap between spatial and random cross-validation (about 0.05 AUC for the tree models) is of the same order as the gap between the models themselves. Choosing a model by random-split scores would therefore exaggerate both the skill and the advantage of the tree models. Reporting spatial-block scores alongside random-split scores costs little and gives readers a fair basis for comparison (Ploton et al., 2020).
+
+## 5.3 Limitations
+
+- **No independent reference sample.** The consistency check (Section 3.4) cannot give accuracy figures or confidence intervals for the class areas. A reference sample, interpreted from very-high-resolution imagery under a documented design, would allow an error-adjusted area estimate (Olofsson et al., 2014). This is the main next step.
+- **Different measures and dates.** GHSL measures built-up surface at 100 m for 2015 and 2020. WSF measures settlement extent at 10 m for 2015 and 2019. Open Buildings reflects a c. 2023 release. The analysis compares directions and agreement, not magnitudes, and the period mismatch adds uncertainty to the new built-up class.
+- **The model learns the WSF definition of growth.** Its target is WSF new built-up, which itself carries some version-change error (Section 5.1). The drivers describe where WSF 2019 adds settlement relative to WSF 2015. This is likely, but not certain, to match where real growth occurred.
+- **Present-day roads.** Roads extracted from OSM in 2026 include roads built after 2015, so distance to road partly reflects growth rather than causing it. Its low importance limits the effect on the conclusions, but a dated road layer would be preferable.
+- **Coarse predictors.** Night-time lights (~500 m) and population (100 m) were repeated over many 10 m sample pixels. Their effects are smoothed accordingly.
+- **Relative scores.** Because of the balanced sample, the susceptibility map ranks locations. It should not be read as a forecast of how much land will be built on.
+
+# 6. Conclusions
+
+Differencing two versions of a global settlement product can produce large, false change. In Bhopal, WSF 2015 and WSF 2019 imply a net loss of 57.95 km² of settlement. GHSL and Google Open Buildings instead show modest growth, with built-up surface rising by 5.4 % between 2015 and 2020 and no 1 km cell declining. The two independent products agree with the stable and new WSF classes but not with the "loss" class, which is concentrated in the densest part of the city. A cross-product consistency check of this kind needs no field data and should be run before multi-version products are used for change analysis.
+
+Where WSF does record new settlement, explainable machine learning shows it was compact edge growth. It occurred mainly within about 100 m of existing built-up land and on sparsely vegetated land. Spatial-block validation gives an AUC of about 0.86 for the tree models, about 0.05 lower than random cross-validation would suggest. The reproducible building-density surface and the susceptibility map are provided for planning use, together with all scripts. The next step is an independent reference sample to turn the consistency findings into accuracy-based area estimates.
+
+# CRediT authorship contribution statement
+
+[Authors to complete. Suggested: **Mukul Maravi:** Conceptualization, Data curation, Formal analysis, Methodology, Visualization, Writing – original draft. **[Co-author]:** Supervision, Writing – review & editing.]
+
+# Declaration of competing interest
+
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+# Declaration of generative AI and AI-assisted technologies in the manuscript preparation process
+
+During the preparation of this work the authors used Claude (Anthropic) to help write analysis scripts, prepare figures and draft and edit the text. After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the content of the published article. [Authors: confirm or edit this statement to match the actual use.]
+
+# Data availability
+
+All input datasets are openly available from the sources in Table 1. The Google Earth Engine scripts, Python scripts, exported tables and the single file of numerical results are available at [repository link / Zenodo DOI to be added by the authors before submission]. Building-centroid coordinates derived from Google Open Buildings are not redistributed but can be regenerated with the provided script.
+
+# Acknowledgements
+
+[Authors to complete, or move to the title page if the journal requires anonymised review.]
+
+# References
+
+Breiman, L., 2001. Random forests. Machine Learning 45, 5–32. https://doi.org/10.1023/A:1010933404324
+
+Chen, T., Guestrin, C., 2016. XGBoost: A scalable tree boosting system. In: Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, pp. 785–794. https://doi.org/10.1145/2939672.2939785
+
+Elvidge, C.D., Zhizhin, M., Ghosh, T., Hsu, F.-C., Taneja, J., 2021. Annual time series of global VIIRS nighttime lights derived from monthly averages: 2012 to 2019. Remote Sensing 13, 922. https://doi.org/10.3390/rs13050922
+
+Farr, T.G., Rosen, P.A., Caro, E., Crippen, R., Duren, R., Hensley, S., et al., 2007. The Shuttle Radar Topography Mission. Reviews of Geophysics 45, RG2004. https://doi.org/10.1029/2005RG000183
+
+Gorelick, N., Hancher, M., Dixon, M., Ilyushchenko, S., Thau, D., Moore, R., 2017. Google Earth Engine: Planetary-scale geospatial analysis for everyone. Remote Sensing of Environment 202, 18–27. https://doi.org/10.1016/j.rse.2017.06.031
+
+Haklay, M., Weber, P., 2008. OpenStreetMap: User-generated street maps. IEEE Pervasive Computing 7(4), 12–18. https://doi.org/10.1109/MPRV.2008.80
+
+Lundberg, S.M., Erion, G., Chen, H., DeGrave, A., Prutkin, J.M., Nair, B., et al., 2020. From local explanations to global understanding with explainable AI for trees. Nature Machine Intelligence 2, 56–67. https://doi.org/10.1038/s42256-019-0138-9
+
+Marconcini, M., Metz-Marconcini, A., Üreyen, S., Palacios-Lopez, D., Hanke, W., Bachofer, F., et al., 2020. Outlining where humans live – The World Settlement Footprint 2015. Scientific Data 7, 242. https://doi.org/10.1038/s41597-020-00580-5
+
+Marconcini, M., Metz-Marconcini, A., Esch, T., Gorelick, N., 2021. Understanding current trends in global urbanisation – The World Settlement Footprint suite. GI_Forum 9(1), 33–38. https://doi.org/10.1553/giscience2021_01_s33 [VERIFY]
+
+Olofsson, P., Foody, G.M., Herold, M., Stehman, S.V., Woodcock, C.E., Wulder, M.A., 2014. Good practices for estimating area and assessing accuracy of land change. Remote Sensing of Environment 148, 42–57. https://doi.org/10.1016/j.rse.2014.02.015
+
+Pekel, J.-F., Cottam, A., Gorelick, N., Belward, A.S., 2016. High-resolution mapping of global surface water and its long-term changes. Nature 540, 418–422. https://doi.org/10.1038/nature20584
+
+Pesaresi, M., Politis, P., 2023. GHS-BUILT-S R2023A – GHS built-up surface grid, derived from Sentinel2 composite and Landsat, multitemporal (1975–2030). European Commission, Joint Research Centre (JRC) [Dataset]. https://doi.org/10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA [VERIFY]
+
+Ploton, P., Mortier, F., Réjou-Méchain, M., Barbier, N., Picard, N., Rossi, V., et al., 2020. Spatial validation reveals poor predictive performance of large-scale ecological mapping models. Nature Communications 11, 4540. https://doi.org/10.1038/s41467-020-18321-y
+
+Pontius, R.G., Millones, M., 2011. Death to Kappa: birth of quantity disagreement and allocation disagreement for accuracy assessment. International Journal of Remote Sensing 32, 4407–4429. https://doi.org/10.1080/01431161.2011.552923
+
+Roberts, D.R., Bahn, V., Ciuti, S., Boyce, M.S., Elith, J., Guillera-Arroita, G., et al., 2017. Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. Ecography 40, 913–929. https://doi.org/10.1111/ecog.02881
+
+Seto, K.C., Güneralp, B., Hutyra, L.R., 2012. Global forecasts of urban expansion to 2030 and direct impacts on biodiversity and carbon pools. Proceedings of the National Academy of Sciences 109, 16083–16088. https://doi.org/10.1073/pnas.1211658109
+
+Silverman, B.W., 1986. Density Estimation for Statistics and Data Analysis. Chapman and Hall, London.
+
+Sirko, W., Kashubin, S., Ritter, M., Annkah, A., Bouchareb, Y.S.E., Dauphin, Y., et al., 2021. Continental-scale building detection from high resolution satellite imagery. arXiv:2107.12283. https://doi.org/10.48550/arXiv.2107.12283
+
+Stehman, S.V., Foody, G.M., 2019. Key issues in rigorous accuracy assessment of land cover products. Remote Sensing of Environment 231, 111199. https://doi.org/10.1016/j.rse.2019.05.018
+
+Tatem, A.J., 2017. WorldPop, open data for spatial demography. Scientific Data 4, 170004. https://doi.org/10.1038/sdata.2017.4
+
+Taubenböck, H., Wegmann, M., Roth, A., Mehl, H., Dech, S., 2009. Urbanization in India – Spatiotemporal analysis using remote sensing data. Computers, Environment and Urban Systems 33, 179–188. https://doi.org/10.1016/j.compenvurbsys.2008.09.003
+
+Zha, Y., Gao, J., Ni, S., 2003. Use of normalized difference built-up index in automatically mapping urban areas from TM imagery. International Journal of Remote Sensing 24, 583–594. https://doi.org/10.1080/01431160304987
+
+# Figure captions
+
+**Fig. 1.** Location of the study area. (a) India, with Madhya Pradesh highlighted; (b) Madhya Pradesh, with Bhopal district; (c) the Bhopal Municipal Corporation boundary (411.36 km²) with major roads and the Upper Lake. [Authors' QGIS map; give basemap source.]
+
+**Fig. 2.** Workflow. Open input datasets (left) are processed in Google Earth Engine and Python (centre) into four groups of outputs (right): built-up area and change, consistency of WSF change classes, building density and density classes, and growth drivers with the susceptibility map.
+
+**Fig. 3.** Built-up share of each 1 km grid cell in (a) WSF 2015 settlement extent, (b) WSF 2019 settlement extent and (c) GHSL 2020 built-up surface, on a shared 0–100 % scale. WSF and GHSL measure different quantities (extent versus surface), so (c) is lower everywhere. The spatial ranking of (b) and (c) is nearly identical (Spearman ρ = 0.988).
+
+**Fig. 4.** Change per 1 km grid cell (ha). (a) WSF new built-up, 2015–2019; (b) WSF "loss", 2015–2019, on its own orange scale; (c) GHSL built-up surface gain, 2015–2020, on the same scale as (a). Loss is concentrated in the dense core; GHSL shows no decline in any cell.
+
+**Fig. 5.** Cross-product consistency check at 500 stratified points. For each WSF change class, the bars give the share of points with a Google Open Buildings footprint within 10 m (blue) and with GHSL 2020 built-up surface of at least 10 % of the 100 m cell (orange). The shares measure agreement between products, not accuracy.
+
+**Fig. 6.** (a) Quartic kernel density of 479,947 Google Open Buildings centroids (buildings per km², h = 1000 m, 100 m cells). (b) Built-up density class of each 1 km cell from WSF 2019 (Eq. 2): very low < 10 %, low 10 to < 25 %, medium 25 to < 50 %, high ≥ 50 %.
+
+**Fig. 7.** (a) AUC (mean ± SD over five folds) of logistic regression, Random Forest and XGBoost under spatial-block (blue) and random (orange) cross-validation. (b) Predictor importance for the final XGBoost model, as mean absolute SHAP value (log-odds) over 3,000 samples.
+
+**Fig. 8.** SHAP dependence plots for the four most important predictors: (a) distance to 2015 built-up land, (b) NDVI 2015, (c) NDBI 2015 and (d) night-time lights 2015 (VIIRS average radiance). Each point is one sample; values above zero raise the predicted susceptibility.
+
+**Fig. 9.** Relative growth susceptibility (XGBoost) for 100 m cells that were non-built in WSF 2015. Grey cells were not predicted, because they were built-up in 2015 or lacked predictor data (mainly the Upper Lake surface). Scores rank locations and are not calibrated probabilities.
+
+Source note for Figs. 2–9: authors' analysis of Google Earth Engine exports (see Data availability).
