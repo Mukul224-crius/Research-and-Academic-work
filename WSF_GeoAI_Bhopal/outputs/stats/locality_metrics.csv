@@ -1,0 +1,6 @@
+locality,lon,lat,window_m,buildings,median_area_m2,mean_area_m2,density_per_km2,footprint_cover_pct
+New Market,77.401,23.2335,800,1021,62.0,162.1,1595.0,25.9
+MACT Square,77.406,23.217,800,1031,42.8,130.3,1611.0,21.0
+Arera Colony,77.43,23.215,800,1255,72.9,124.9,1961.0,24.5
+Saket Nagar,77.453,23.212,800,1410,111.4,131.7,2203.0,29.0
+BHEL,77.465,23.242,800,567,54.9,444.0,886.0,39.3
