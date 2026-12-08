@@ -31,26 +31,40 @@
 //   resampling SMOOTHS the coarse pixels (TROPOMI ~3.5 x 7 km in 2018); it
 //   does NOT add real 100 m detail. Native-grid copies are exported too.
 //
-// NOT RUN BY CLAUDE (no Earth Engine access). Run it, read the Console,
-// and check every printed number before using any output.
 // =====================================================================
 
 
-// ---------- 0. STUDY AREA ----------
-// Upload the Bhopal boundary used in the LCZ paper as an Earth Engine
-// table asset (Assets > NEW > Shape files: .shp .shx .dbf .prj together)
-// and paste its path below. Then set USE_BOUNDARY_ASSET = true.
-var USE_BOUNDARY_ASSET = false;
-var BOUNDARY_ASSET = 'projects/YOUR_PROJECT/assets/Bhopal_boundary';
+// ---------- 0. STUDY AREA: BHOPAL ----------
 
-// Fallback: the rectangle of the LCZ paper's study-area raster
-// (731,111-759,754 m E; 2,557,602-2,583,200 m N; EPSG:32643; 733.20 km2).
-// Only 411.49 km2 of it is inside the Bhopal boundary, so use the
-// rectangle only for a test run, never for the final statistics.
-var rect = ee.Geometry.Rectangle([731111, 2557602, 759754, 2583200], 'EPSG:32643', false);
+// Your existing Bhopal study-area asset
+var studyArea = ee.FeatureCollection(
+  'projects/seraphic-plexus-492407-m0/assets/Reproject'
+);
 
-var aoi = USE_BOUNDARY_ASSET ? ee.FeatureCollection(BOUNDARY_ASSET).geometry() : rect;
-print('Study area (km2):', aoi.area(1).divide(1e6));
+// Use the boundary geometry for clipping, filtering and exports
+var aoi = studyArea.geometry();
+
+// Print study-area information
+print('Bhopal Study Area:', studyArea);
+print('Number of features:', studyArea.size());
+print('Study Area Area (km²):',
+  aoi.area(1).divide(1000000)
+);
+// Check: the LCZ paper reports 411.49 km2 of valid LCZ pixels inside the
+// boundary. The printed area should be close to that.
+
+// Display study-area boundary
+Map.centerObject(studyArea, 11);
+
+Map.addLayer(
+  studyArea.style({
+    color: 'cyan',
+    fillColor: '00000000',
+    width: 2
+  }),
+  {},
+  'Bhopal Study Area Boundary'
+);
 
 
 // ---------- 1. SETTINGS ----------
@@ -108,10 +122,10 @@ function gasCollection(g) {
 function monthlyMean(col, g, y, m) {
   var start = ee.Date.fromYMD(y, m, 1);
   var sub = col.filterDate(start, start.advance(1, 'month')).filterBounds(aoi);
-  // An empty month returns a fully masked image, so it simply drops out of the annual mean.
-  var img = ee.Image(ee.Algorithms.If(sub.size().gt(0),
-    sub.mean().multiply(g.factor),
-    ee.Image.constant(0).updateMask(ee.Image.constant(0))));
+  // A fully masked dummy image is merged in, so an empty month gives a
+  // masked image that simply drops out of the annual mean (no server-side If).
+  var empty = ee.Image.constant(0).rename(g.band).toFloat().updateMask(ee.Image.constant(0));
+  var img = sub.merge(ee.ImageCollection([empty])).mean().multiply(g.factor);
   return img.rename('v').toFloat()
     .set('year', y).set('month', m).set('n_scenes', sub.size());
 }
@@ -184,9 +198,13 @@ var AOD = ee.ImageCollection('MODIS/061/MCD19A2_GRANULES')
 
 
 // ---------- 7. Resample everything to the LCZ 100 m grid ----------
-// (bilinear resampling was already attached to the source images above)
+// Bilinear resampling is already attached to the source images (Section 3-5).
+// The 100 m UTM grid is applied by the crs/scale of the statistics and the
+// exports below. No .reproject() is used: forcing a reprojection of whole
+// multi-month Sentinel-5P composites is what caused
+// "Earth Engine memory capacity exceeded" in the map preview.
 function toLczGrid(img) {
-  return img.reproject({crs: CRS, scale: SCALE}).clip(aoi);
+  return img.clip(aoi);
 }
 
 var stack100 = ee.Image.cat([
@@ -201,17 +219,17 @@ print('Bands at 100 m:', stack100.bandNames());
 
 
 // ---------- 8. Map preview ----------
-Map.centerObject(aoi, 11);
+// Layers start switched off: tick one at a time in the Layers panel so the
+// map computes only one composite at once.
 Map.addLayer(lcz, {min: 1, max: 17, palette: lczPalette}, 'LCZ 2018', true);
 var pal = ['black', 'blue', 'purple', 'cyan', 'green', 'yellow', 'red'];
 ['CO', 'NO2', 'SO2', 'O3'].forEach(function (n) {
   var v = GASES[n].vis;
   var img = {CO: CO, NO2: NO2, SO2: SO2, O3: O3}[n].syn;
-  Map.addLayer(toLczGrid(img), {min: v.min, max: v.max, palette: pal}, n + ' synthetic 2018 (100 m)', false);
+  Map.addLayer(toLczGrid(img), {min: v.min, max: v.max, palette: pal}, n + ' synthetic 2018', false);
 });
-Map.addLayer(toLczGrid(PM25), {min: 30, max: 80, palette: pal}, 'PM2.5 2018 (100 m)', false);
-Map.addLayer(toLczGrid(AOD), {min: 0.2, max: 1.0, palette: pal}, 'AOD 2018 (100 m)', false);
-Map.addLayer(ee.Image().paint(aoi, 0, 2), {palette: ['white']}, 'Study area');
+Map.addLayer(toLczGrid(PM25), {min: 30, max: 80, palette: pal}, 'PM2.5 2018', false);
+Map.addLayer(toLczGrid(AOD), {min: 0.2, max: 1.0, palette: pal}, 'AOD 2018', false);
 // The min/max values above are first guesses: adjust after looking at
 // the printed statistics in Section 9.
 
@@ -219,7 +237,7 @@ Map.addLayer(ee.Image().paint(aoi, 0, 2), {palette: ['white']}, 'Study area');
 // ---------- 9. Summary statistics (Console) and per-LCZ table ----------
 print('Study-area min/mean/max of every band (100 m):', stack100.reduceRegion({
   reducer: ee.Reducer.minMax().combine({reducer2: ee.Reducer.mean(), sharedInputs: true}),
-  geometry: aoi, scale: SCALE, crs: CRS, maxPixels: 1e10
+  geometry: aoi, scale: SCALE, crs: CRS, maxPixels: 1e10, tileScale: 4
 }));
 
 // Mean, SD and pixel count of every band in every LCZ class.
@@ -232,7 +250,7 @@ var perLcz = ee.FeatureCollection(bandNames.map(function (b) {
       .combine({reducer2: ee.Reducer.stdDev(), sharedInputs: true})
       .combine({reducer2: ee.Reducer.count(), sharedInputs: true})
       .group({groupField: 1, groupName: 'LCZ'}),
-    geometry: aoi, scale: SCALE, crs: CRS, maxPixels: 1e10
+    geometry: aoi, scale: SCALE, crs: CRS, maxPixels: 1e10, tileScale: 4
   });
   return ee.List(res.get('groups')).map(function (gr) {
     return ee.Feature(null, ee.Dictionary(gr).set('variable', b));
