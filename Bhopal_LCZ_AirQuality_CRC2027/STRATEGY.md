@@ -47,6 +47,22 @@ reported as "PM2.5" or "NO2 concentration in µg/m³". If ground-level PM2.5 is 
 satellite-derived surface PM2.5 product for 2018 and cite its own dataset DOI (check the exact product
 and version before use).
 
+### 2a. Six-pollutant script (`gee/bhopal_air_pollutants_2018_synthetic_annual.js`)
+
+| Pollutant | Source | 2018 data in GEE | What the script exports |
+|---|---|---|---|
+| CO | S5P OFFL | from 28 Jun 2018 | observed Jul–Dec 2018 + synthetic annual |
+| NO2 | S5P OFFL | from 28 Jun 2018 | same |
+| SO2 | S5P NRTI (10 Jul–4 Dec 2018) then OFFL | from 10 Jul 2018 | same |
+| O3 | S5P NRTI (10 Jul–7 Sep 2018) then OFFL | from 10 Jul 2018 (10–18 Jul assets missing) | same |
+| PM2.5 | WashU ACAG satellite-derived surface PM2.5 (GEE community catalog) | full-year 2018 annual | 2018 annual |
+| PM10 | none usable | CAMS NRT carries PM10 only from Jul 2021, at ~44 km | nothing; MAIAC AOD 2018 exported as the particulate layer instead |
+
+"Synthetic 2018 annual" = equal-weight mean of 12 monthly means: Jul–Dec 2018 plus Jan–Jun 2019 (the nearest
+available same months). It must be described that way in the chapter. The strictly-2018 Jul–Dec mean is exported
+alongside it. All layers are bilinear-resampled to the LCZ grid (EPSG:32643, 100 m); native-grid copies are also
+exported. Resampling smooths, it does not add detail.
+
 ## 3. The scale problem (the main methodological risk)
 
 Bhopal's valid area (411 km²) holds only about 15–20 native TROPOMI footprints. Overlaying a ~5 km
