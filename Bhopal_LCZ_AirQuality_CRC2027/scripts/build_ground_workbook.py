@@ -134,7 +134,7 @@ lines = [
     ("", BODY),
     ("WHAT THIS COMPARISON CAN AND CANNOT SHOW", BOLD),
     ("This is a ground comparison, not a validation. Six stations, two months, and point concentrations at the ground versus satellite column amounts (NO2, SO2, CO, O3) or modelled annual PM2.5 at about 1 km. It can show whether stations in more built-up LCZs also have higher satellite values. It cannot give an accuracy figure for the satellite layers.", BODY),
-    ("The satellite table (Satellite_by_LCZ) covers 73,472 pixels (about 735 km2), against 411.49 km2 in the LCZ paper. Resolve this (boundary asset or LCZ version) before reporting those numbers.", BODY),
+    ("The satellite table (Satellite_by_LCZ) is the FINAL export clipped to the Bhopal boundary asset (412.05 km2 geodesic area in GEE; 41,982 LCZ pixels of 100 m = 419.8 km2 at the pixel level; LCZ paper: 411.49 km2 at 95.16 m pixels).", BODY),
 ]
 for i, (t, f) in enumerate(lines, 1):
     c = ws.cell(i, 1, t)
@@ -333,7 +333,7 @@ for j in range(5, 5 + len(wide_vars)):
     body(sw.cell(r, j, f"={cl}{last + 2}-{cl}{last + 3}"), fmt="0.000" if "AOD" in wide_vars[j - 5][0] else "0.00")
 body(sw.cell(last + 2, 1, ""))
 sw.cell(r + 2, 1, "Area-weighted means use the pixel counts of the NO2 synthetic layer. Check the total area "
-                  "(should match the LCZ paper's 411.49 km² once the boundary issue is fixed).").font = BODY
+                  "(LCZ paper: 411.49 km² at 95.16 m pixels; here 100 m pixels).").font = BODY
 body(sw.cell(r + 3, 2, "Total area (km²)"), BOLD)
 body(sw.cell(r + 3, 4, f"=SUM(D2:D{last})"), fmt="0.00")
 sw.freeze_panes = "E2"
