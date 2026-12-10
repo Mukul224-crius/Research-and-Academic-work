@@ -1,0 +1,13 @@
+sid,station,zone,month,NO2_mean,NO2_count,SO2_mean,SO2_count,PM10_mean,PM10_count,PM25_mean,PM25_count
+S1,Paryawaran Parisar,Residential,Feb,5.43,21,2.0,21,50.1,21,31.86,21
+S1,Paryawaran Parisar,Residential,Sep,6.05,6,2.0,6,54.15,6,22.98,6
+S2,Civil Hospital,Commercial,Feb,15.89,21,6.82,21,158.48,21,60.4,21
+S2,Civil Hospital,Commercial,Sep,10.72,5,6.04,5,85.02,5,39.3,5
+S3,CETP Govindpura,Industrial,Feb,12.08,22,3.25,22,136.41,22,55.25,22
+S3,CETP Govindpura,Industrial,Sep,9.78,5,3.24,5,87.84,5,40.16,5
+S4,Kolar Thana,Residential,Feb,17.59,21,7.19,21,166.97,21,66.51,21
+S4,Kolar Thana,Residential,Sep,9.62,6,4.98,6,98.05,6,48.28,6
+S5,Mrignayani,Commercial,Feb,18.61,21,8.3,21,171.14,21,71.88,21
+S5,Mrignayani,Commercial,Sep,12.07,6,8.58,6,92.85,6,44.28,6
+S6,University,Commercial,Feb,11.27,20,5.35,20,144.28,20,52.5,20
+S6,University,Commercial,Sep,7.25,6,4.38,6,85.65,6,37.97,6
