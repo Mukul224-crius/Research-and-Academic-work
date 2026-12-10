@@ -50,6 +50,10 @@ Read this first, then ask for a fresh QGIS screenshot.
   for RF and SVM). Report OA, PA, UA (+ kappa only as a secondary figure).
   Target: OA >= 85% (Anderson et al. 1976) with no class badly below.
 
+- 10-12-2026: Chapter 4 = LULC prediction (TerrSet LCM vs MOLUSCE, modelled on
+  Chanda, Mandal & Utkarsh abstract). Literature list + older-imagery sources in
+  `Chapter4_literature_and_old_imagery.md` (entries still need full-text/quartile checks).
+
 ## Next steps
 1. Fix 1995 ROIs (barren/fallow vs built-up, deep water) and re-run RF and SVM.
 2. Accuracy assessment with an independent, stratified random reference sample
