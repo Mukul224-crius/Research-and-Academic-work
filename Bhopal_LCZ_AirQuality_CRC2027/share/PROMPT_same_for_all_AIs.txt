@@ -1,0 +1,12 @@
+Build an interactive analytical dashboard (a single self-contained HTML file) from the attached data package
+"Bhopal LCZ x Air Quality 2018". Read the README sheet first and respect every caveat.
+Requirements:
+1. Overview: study facts, KPI tiles (area, 13 LCZ classes, 41,982 pixels, NO2 eta2 = 0.40, built vs natural NO2 +7.7%).
+2. LCZ explorer: pick a pollutant -> class means with +/-1 SD by LCZ (standard LCZ colours from LCZ_Classes), city-mean line.
+3. Comparison of all six variables across LCZ classes (standardized, e.g. % difference or z-score heatmap).
+4. "Which pollutants follow urban form?": eta2 and built-vs-natural d (LCZ_Association).
+5. Area: LCZ composition and area per graduated class (Class_Areas_Jenks).
+6. Ground stations: daily PM10/PM2.5/NO2 by station and month vs Indian NAAQS (Ground_Daily, NAAQS).
+7. Data quality panel: state the caveats (synthetic annual, SO2 9 months, O3 below uncertainty, column vs surface, autocorrelation).
+Rules: use only the numbers in the file, do not invent data, no dual y-axes, label units, colour-blind-safe palettes
+(except the standard LCZ colours), tooltips, filters, a table view, works offline. Never call the ground comparison "validation".
