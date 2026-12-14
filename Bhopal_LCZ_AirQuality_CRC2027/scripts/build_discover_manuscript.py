@@ -19,7 +19,8 @@ from docx.oxml.ns import qn
 from docx.oxml import OxmlElement, parse_xml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT = ROOT / "manuscript/Bhopal_LCZ_AirQuality_DiscoverGeoscience_DRAFT.docx"
+import os
+OUT = pathlib.Path(os.environ.get("MS_OUT", ROOT / "manuscript/Bhopal_LCZ_AirQuality_DiscoverGeoscience_DRAFT.docx"))
 MAPS = pathlib.Path("/tmp/claude-0/s/167924635291/scratchpad/newzip")   # user's QGIS layouts (300 dpi)
 JF = ROOT / "figures/journal"
 
@@ -52,7 +53,7 @@ REF = {
  "mathew2024": "Mathew A, Shekar PR, Nair AT, Mallick J, Rathod C, Bindajam AA, Alharbi MM, Abdo HG. Unveiling urban air quality dynamics during COVID-19: a Sentinel-5P TROPOMI hotspot analysis. Sci Rep. 2024;14:21624. https://doi.org/10.1038/s41598-024-72276-4",
  "siddiqui2022": "Siddiqui A, Chauhan P, Halder S, Kumar P. Effect of COVID-19-induced lockdown on NO_{2} pollution using TROPOMI and ground-based CPCB observations in Delhi NCR, India. Environ Monit Assess. 2022;194:714. https://doi.org/10.1007/s10661-022-10362-8",
  "biswal2021": "Biswal A, Singh V, Singh S, Kesarkar AP, Ravindra K, Sokhi RS, et al. COVID-19 lockdown-induced changes in NO_{2} levels across India observed by multi-satellite and surface observations. Atmos Chem Phys. 2021;21(6):5235–51. https://doi.org/10.5194/acp-21-5235-2021",
- "bhaduri2025": "Bhaduri KB, Samanta P, Mukherjee K, Dash P. Assessing the impact of urban growth on air pollution: analysis of Sentinel-5 satellites images using Google Earth Engine. Discov Geosci. 2025. https://doi.org/10.1007/s44288-025-00155-0 <<volume/article number to be added from the journal page>>",
+ "bhaduri2025": "Bhaduri KB, Samanta P, Mukherjee K, Dash P. Assessing the impact of urban growth on air pollution: analysis of Sentinel-5 satellites images using Google Earth Engine. Discov Geosci. 2025. https://doi.org/10.1007/s44288-025-00155-0",
  "dhankar2024": "Dhankar S, Singh G, Kumar K. Impacts of urbanization on land use, air quality, and temperature dynamics in Dehradun district of Uttarakhand, India: a comprehensive analysis. Front Environ Sci. 2024;12:1324186. https://doi.org/10.3389/fenvs.2024.1324186",
  "wu2024": "Wu W, Liu R, Tang Y. Study on mapping and identifying risk areas for multiple particulate matter pollution at the block scale based on local climate zones. Atmosphere. 2024;15(7):794. https://doi.org/10.3390/atmos15070794",
  "bai2026": "Bai Z, Mohajeri N. Quantifying the impacts of urban form on air pollution using Local Climate Zone classifications in Greater London: a machine learning approach. Sustain Cities Soc. 2026;148:107648. https://doi.org/10.1016/j.scs.2026.107648",
@@ -88,8 +89,6 @@ for m in ("left_margin", "right_margin", "top_margin", "bottom_margin"): setattr
 st = doc.styles["Normal"]; st.font.name = "Times New Roman"; st.font.size = Pt(12)
 st.element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman")
 st.paragraph_format.line_spacing = 1.15; st.paragraph_format.space_after = Pt(6)
-ln = OxmlElement("w:lnNumType"); ln.set(qn("w:countBy"), "1"); ln.set(qn("w:restart"), "continuous")
-sec._sectPr.append(ln)
 # page numbers in footer
 fp = sec.footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
 for t, txt in (("begin", None), (None, " PAGE "), ("end", None)):
@@ -130,6 +129,34 @@ def figure(path, cap, width_cm=16.0):
     p.paragraph_format.space_before = Pt(6); keep_next(p)
     p.add_run().add_picture(str(path), width=Cm(width_cm))      # keeps the true aspect ratio
     P(cap, size=10, after=10)
+
+def ffigure(items, gap_pt=10):
+    """Figure(s) in a floating table pinned to the top of the page on which the next paragraph falls, so
+    body text fills the rest of that page instead of leaving a gap. items: [(path, caption, width_cm), ...]"""
+    t = doc.add_table(rows=2 * len(items), cols=1); t.alignment = WD_TABLE_ALIGNMENT.CENTER; t.autofit = False
+    tblPr = t._tbl.tblPr
+    fp = OxmlElement("w:tblpPr")
+    for k, v in (("leftFromText", "0"), ("rightFromText", "0"), ("topFromText", "0"), ("bottomFromText", str(gap_pt * 20)),
+                 ("vertAnchor", "margin"), ("horzAnchor", "margin"), ("tblpXSpec", "center"), ("tblpYSpec", "top")):
+        fp.set(qn(f"w:{k}"), v)
+    ov = OxmlElement("w:tblOverlap"); ov.set(qn("w:val"), "never")
+    i0 = 1 if (len(tblPr) and tblPr[0].tag == qn("w:tblStyle")) else 0
+    tblPr.insert(i0, fp); tblPr.insert(i0 + 1, ov)
+    for tag in ("w:tblW",):
+        e = tblPr.find(qn(tag))
+        if e is not None: tblPr.remove(e)
+    tw = OxmlElement("w:tblW"); tw.set(qn("w:w"), str(int(16.0 / 2.54 * 1440))); tw.set(qn("w:type"), "dxa"); tblPr.append(tw)
+    for gc in t._tbl.tblGrid.findall(qn("w:gridCol")): gc.set(qn("w:w"), str(int(16.0 / 2.54 * 1440)))
+    for k, (path, cap, w) in enumerate(items):
+        c = t.rows[2 * k].cells[0]; c.width = Cm(16.0); q = c.paragraphs[0]; q.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        q.paragraph_format.space_before = Pt(0 if k == 0 else 8); q.paragraph_format.space_after = Pt(2)
+        q.paragraph_format.keep_with_next = True
+        q.add_run().add_picture(str(path), width=Cm(w))
+        c = t.rows[2 * k + 1].cells[0]; c.width = Cm(16.0); q = c.paragraphs[0]; q.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        q.paragraph_format.space_after = Pt(2); q.paragraph_format.line_spacing = 1.0
+        runs(q, cap, size=10)
+        for r in (2 * k, 2 * k + 1):
+            trPr = t.rows[r]._tr.get_or_add_trPr(); cs = OxmlElement("w:cantSplit"); trPr.append(cs)
 
 def fig_placeholder(cap, lines):
     t = doc.add_table(rows=1, cols=1); t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -173,9 +200,10 @@ def table(cap, header, rows, note=None, widths=None, size=9.5, bold_last=False):
             if widths: c.width = Cm(widths[j])
             if i == 0: border(c, ["top", "bottom"])
             if i == len(rows): border(c, ["bottom"])
-            if i < len(rows): q.paragraph_format.keep_with_next = True
-            if i < len(rows):
-                trPr = t.rows[i]._tr.get_or_add_trPr(); cs = OxmlElement("w:cantSplit"); trPr.append(cs)
+            if i < min(2, len(rows)): q.paragraph_format.keep_with_next = True
+        trPr = t.rows[i]._tr.get_or_add_trPr(); cs = OxmlElement("w:cantSplit"); trPr.append(cs)
+        if i == 0:
+            th = OxmlElement("w:tblHeader"); trPr.append(th)
     if note: P(note, size=9, before=2, after=10)
 
 # ------------------------------------------------------------------ OMML equations
@@ -262,7 +290,7 @@ P("Urban form and satellite-derived air quality in a tier-2 Indian city: Local C
 P("Mukul Maravi^{1*}, Janki Prasad^{1}, Bikash Das^{1}", align=WD_ALIGN_PARAGRAPH.LEFT, after=4)
 P("^{1} Department of Geography, Faculty of Earth Science, Indira Gandhi National Tribal University, Amarkantak, "
   "Madhya Pradesh, India", align=WD_ALIGN_PARAGRAPH.LEFT, size=10.5, after=2)
-P("* Corresponding author: Mukul Maravi <<corresponding e-mail address>>", align=WD_ALIGN_PARAGRAPH.LEFT, size=10.5, after=2)
+P("* Corresponding author: Mukul Maravi, research.mukul.maravi@igntu.ac.in", align=WD_ALIGN_PARAGRAPH.LEFT, size=10.5, after=2)
 P("ORCID: M. Maravi 0009-0004-4960-9666; J. Prasad 0009-0003-8682-4405; B. Das 0009-0004-8767-7643",
   align=WD_ALIGN_PARAGRAPH.LEFT, size=10.5, after=2)
 P("Submitted to the Discover Geoscience Collection “Remote Sensing of Urban Eco-Environment for SDG 11: "
@@ -336,14 +364,14 @@ H1("2 Study area")
 P("Bhopal lies on the Malwa plateau in central India and has a composite climate with a hot dry season, a monsoon "
   "season and a mild winter [[mistry2026]]. The city combines a dense historic core, planned residential sectors, "
   "institutional campuses and industrial estates with two large lakes in its western half and an expanding "
-  "peri-urban fringe of farmland (Fig. 1). The analysis uses the study boundary of the earlier Bhopal LCZ analysis "
-  "<<name, provider and version of the boundary dataset>>, projected to WGS 84 / UTM zone 43N (EPSG:32643). Its "
+  "peri-urban fringe of farmland (Fig. 1). The study area is the Bhopal municipal area shown in Fig. 1 "
+  "<<source of the municipal boundary file>>, projected to WGS 84 / UTM zone 43N (EPSG:32643). Its "
   "bounding rectangle spans 731,111–759,754 m E and 2,557,602–2,583,200 m N (733.2 km²), of which 411.5 km² carry a "
   "valid LCZ code at the reprojected LCZ resolution.")
-fig_placeholder("Fig. 1 Location of the study area: (a) India, (b) Madhya Pradesh, (c) Bhopal district and (d) the "
-                "Bhopal study boundary used in this analysis <<insert the authors’ four-panel location map>>",
-                ["INSERT YOUR LOCATION MAP HERE", "India → Madhya Pradesh → Bhopal district → study boundary",
-                 "(QGIS layout, ≥300 dpi; keep data notes in the caption, not inside the layout)"])
+figure(JF / "Fig_location_map.png", "Fig. 1 Location of the study area: India and the position of Bhopal (top "
+       "left), Bhopal district (bottom left) and the Bhopal municipal area with railway, main roads, road network, water "
+       "and green areas (right), WGS 84 coordinates. Base maps and vector layers © OpenStreetMap contributors; roads "
+       "and railway from a BBBike OpenStreetMap extract", width_cm=16.0)
 
 # ======================================================================= 3 DATA AND METHODS
 H1("3 Data and methods")
@@ -357,15 +385,21 @@ table("Table 1 Datasets used in this study",
        ["Sentinel-5P TROPOMI L3 CO", "total column (mmol m⁻²)", "≈1113 m grid", "Jul 2018–Jun 2019", "[[veefkind2012]]"],
        ["Sentinel-5P TROPOMI L3 SO_{2}", "total column (µmol m⁻²)", "≈1113 m grid", "Oct 2018–Jun 2019", "[[veefkind2012]]"],
        ["Sentinel-5P TROPOMI L3 O_{3}", "total column (DU)", "≈1113 m grid", "Jul 2018–Jun 2019", "[[veefkind2012]]"],
-       ["WashU ACAG surface PM_{2.5} <<product version, e.g. V5.GL.0x>>", "PM_{2.5} (µg m⁻³)", "0.01°", "2018 annual", "[[vandonkelaar2021]]"],
+       ["WashU ACAG satellite-derived PM_{2.5}", "PM_{2.5} (µg m⁻³)", "0.01°", "2018 annual", "[[vandonkelaar2021]]"],
        ["MODIS MAIAC MCD19A2", "AOD at 550 nm (unitless)", "1 km", "2018", "[[lyapustin2018]]"],
        ["MPPCB manual monitoring", "24 h NO_{2}, SO_{2}, PM_{10}, PM_{2.5} (µg m⁻³)", "six stations", "Feb and Sep 2018", "MPPCB"]],
-      note="LCZ dataset DOI 10.5281/zenodo.6364594; article DOI 10.5194/essd-14-3835-2022. TROPOMI L3 products were the "
-           "offline (OFFL) collections in Earth Engine <<confirm collection IDs, e.g. COPERNICUS/S5P/OFFL/L3_NO2>>. "
-           "MPPCB = Madhya Pradesh Pollution Control Board.",
+      note="Earth Engine collections: LCZ RUB/RUBCLIM/LCZ/global_lcz_map/latest (dataset DOI 10.5281/zenodo.6364594; "
+           "article DOI 10.5194/essd-14-3835-2022); NO_{2} and CO COPERNICUS/S5P/OFFL/L3_NO2 and L3_CO; SO_{2} "
+           "COPERNICUS/S5P/NRTI/L3_SO2 to 4 December 2018 and OFFL/L3_SO2 thereafter; O_{3} NRTI/L3_O3 to 7 September "
+           "2018 and OFFL/L3_O3 thereafter; PM_{2.5} projects/sat-io/open-datasets/GLOBAL-SATELLITE-PM25/ANNUAL; AOD "
+           "MODIS/061/MCD19A2_GRANULES (band Optical_Depth_055). MPPCB = Madhya Pradesh Pollution Control Board.",
       widths=[4.4, 3.9, 2.4, 2.6, 2.7], size=9)
-figure(JF / "Fig_workflow.png", "Fig. 2 Workflow of the study, from the six input datasets through harmonisation in Google "
-       "Earth Engine, clipping and mapping in QGIS and statistics in Python to the outputs", width_cm=13.0)
+figure(JF / "Fig_workflow_graphic.png", "Fig. 2 Graphical workflow of the study: (1) open input data, shown with the "
+       "study-area layers derived from them; (2) monthly compositing (filled boxes are the months used) and bilinear "
+       "resampling of the ~1 km satellite fields to the 100 m grid in Google Earth Engine; (3) overlay of the pollutant "
+       "layers on the LCZ map and zonal statistics in QGIS; (4) composition and explanatory-power statistics in Python; "
+       "(5) LCZ-mean maps and ground context, read against SDG targets 11.6, 11.3 and 11.7. Mini charts use the values "
+       "reported in Sections 4.1–4.5", width_cm=16.0)
 
 H2("3.1 Local Climate Zones and land cover")
 P("LCZ classes were taken from the global LCZ map [[demuzere2022]], which assigns the 17 classes of Stewart and Oke "
@@ -399,8 +433,8 @@ P("The two maps differ in class semantics, scale and date, so *O* and JSD measur
 
 H2("3.2 Satellite air-quality data and harmonisation")
 P("TROPOMI on Sentinel-5P provides daily global columns of trace gases at a nadir resolution of a few kilometres "
-  "[[veefkind2012]]. Offline Level-3 collections of tropospheric NO_{2} and of total CO, SO_{2} and O_{3} were "
-  "averaged by month, and an annual field was formed as the equal-weight mean of the monthly means from July 2018 to "
+  "[[veefkind2012]]. Level-3 collections of tropospheric NO_{2} and of total CO, SO_{2} and O_{3} (offline "
+  "products, with near-real-time products filling the early months of SO_{2} and O_{3}; Table 1) were averaged by month, and an annual field was formed as the equal-weight mean of the monthly means from July 2018 to "
   "June 2019, because the operational TROPOMI record does not cover the whole of calendar year 2018; the SO_{2} field rests on the nine valid months "
   "from October 2018 to June 2019. This synthetic annual period is referred to as 2018 below. Surface PM_{2.5} was "
   "taken from the annual 2018 estimates of the Atmospheric Composition Analysis Group at Washington University, which "
@@ -587,14 +621,14 @@ P("SO_{2} reverses the ranking. The lowest class means are found in the built cl
   "high-value south (Fig. 4), rather than any plausible difference in local emissions.")
 figure(MAPS / "output result 1.png", "Fig. 6 Mean (a) SO_{2} and (b) NO_{2} column density (µmol m⁻²) of each LCZ class, "
        "mapped onto the LCZ map; Sentinel-5P TROPOMI L3 synthetic 2018 annual means on the 100 m grid, five classes by "
-       "Jenks natural breaks <<move the in-layout data note into this caption before submission>>", width_cm=14.0)
+       "Jenks natural breaks <<move the in-layout data note into this caption before submission>>", width_cm=13.0)
 P("PM_{2.5} varies little between classes, from 40.97 µg m⁻³ in LCZ E to 42.87 µg m⁻³ in LCZ 2. The larger built classes (LCZ 2, 3, 6, 8 and 9) "
   "and low plants all lie between 42.6 and 42.9 µg m⁻³, while water (41.44), bush and scrub (41.91) and dense trees "
   "(41.99) are slightly lower (Fig. 7b). Even the cleanest class is above the Indian annual standard of 40 µg m⁻³ "
   "[[cpcb2009]] and about eight times the WHO annual guideline of 5 µg m⁻³ [[who2021]]. CO class means span only "
   "0.84 mmol m⁻² (2.3%), from LCZ E (35.36) to LCZ 5 (36.20), with the built classes on the high side (Fig. 7a).")
 figure(MAPS / "Output result 2.png", "Fig. 7 Mean (c) CO column density (mmol m⁻²; Sentinel-5P TROPOMI L3) and (d) surface "
-       "PM_{2.5} (µg m⁻³; WashU ACAG, 2018) of each LCZ class, processed and classified as in Fig. 6", width_cm=14.0)
+       "PM_{2.5} (µg m⁻³; WashU ACAG, 2018) of each LCZ class, processed and classified as in Fig. 6", width_cm=13.0)
 P("AOD and O_{3} carry little LCZ signal. The lowest AOD class means occur in open mid-rise (LCZ 5; 0.391) and dense "
   "trees (LCZ A; 0.399), and the highest in low plants (LCZ D; 0.476) and the larger built classes (0.471–0.472), "
   "but the difference between built and natural zones is −0.1% (Fig. 8a). The O_{3} class means differ by 0.15 DU in "
@@ -602,7 +636,7 @@ P("AOD and O_{3} carry little LCZ signal. The lowest AOD class means occur in op
   "Section 4.2.")
 figure(MAPS / "Output result 3.png", "Fig. 8 Mean (e) O_{3} total column (DU; Sentinel-5P TROPOMI L3) and (f) AOD at "
        "550 nm (MODIS MAIAC, 2018, water masked) of each LCZ class, processed and classified as in Fig. 6; the O_{3} "
-       "classes span 0.15 DU", width_cm=14.0)
+       "classes span 0.15 DU", width_cm=13.0)
 P("Standardising the class departures by the city-wide SD of each variable shows the multivariate profile of each "
   "zone (Fig. 9). Hierarchical clustering of these profiles separates two groups. The built classes LCZ 2, 3, 5, 6 "
   "and 8 share high NO_{2}, high CO and low SO_{2}. The land-cover classes, together with sparsely built LCZ 9 and "
