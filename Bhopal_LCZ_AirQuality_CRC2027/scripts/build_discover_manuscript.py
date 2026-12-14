@@ -490,10 +490,6 @@ P("Thirteen of the 17 LCZ classes occur in Bhopal (Fig. 3, Table 2). Compact hig
   "built (LCZ 9; 7.94%), water (LCZ G; 5.69%) and large low-rise (LCZ 8; 4.65%). Built classes cover 223.21 km² "
   "(54.24%) and land-cover classes 188.28 km² (45.76%). Mid-rise forms are almost absent: LCZ 2 and LCZ 5 together "
   "cover 0.64 km². The class areas on the 100 m air-quality grid follow the same order (Table 2).")
-figure(MAPS / "LCZ new .png", "Fig. 3 Land use/land cover from the 10 m Esri Sentinel-2 map (2018 annual composite; left) "
-       "and Local Climate Zones from the global LCZ map (LCZ_Filter band, nominal 2018; right) for the Bhopal study "
-       "area, WGS 84 / UTM zone 43N <<fix the legend: the LULC legend heading reads “LULC Bhopal 2017” and the LCZ "
-       "swatches are offset by one row; move the data note out of the layout into this caption>>", width_cm=16.0)
 rows = []
 for c, nm, px, a, sh in LCZ95:
     rows.append([f"{CODE[c]}", nm, "Built" if c < 11 else "Land cover", f"{px:,}", f"{a:.3f}", f"{sh:.2f}",
@@ -543,6 +539,10 @@ table("Table 4 Land-cover classes of the 10 m Esri LULC map (2017) and harmonise
            "Δ = LCZ share − LULC share in percentage points; JSD = 0.027 bits.",
       widths=[3.8, 2.0, 1.8, 2.1, 1.8, 1.8, 2.3], size=9.5, bold_last=True)
 
+figure(MAPS / "LCZ new .png", "Fig. 3 Land use/land cover from the 10 m Esri Sentinel-2 map (2018 annual composite; left) "
+       "and Local Climate Zones from the global LCZ map (LCZ_Filter band, nominal 2018; right) for the Bhopal study "
+       "area, WGS 84 / UTM zone 43N <<fix the legend: the LULC legend heading reads “LULC Bhopal 2017” and the LCZ "
+       "swatches are offset by one row; move the data note out of the layout into this caption>>", width_cm=16.0)
 H2("4.2 Spatial pattern of air-quality variables")
 L = lay.set_index("Layer")
 def lr(k, name, n=2):
@@ -619,21 +619,26 @@ P("SO_{2} reverses the ranking. The lowest class means are found in the built cl
   "+28.6%) and low plants (LCZ D; +17.1%). This pattern follows the north–south gradient of the SO_{2} layer, in "
   "which the built-up core lies in the low-value north and the farmland and scrub of the southern fringe in the "
   "high-value south (Fig. 4), rather than any plausible difference in local emissions.")
-figure(MAPS / "output result 1.png", "Fig. 6 Mean (a) SO_{2} and (b) NO_{2} column density (µmol m⁻²) of each LCZ class, "
-       "mapped onto the LCZ map; Sentinel-5P TROPOMI L3 synthetic 2018 annual means on the 100 m grid, five classes by "
-       "Jenks natural breaks <<move the in-layout data note into this caption before submission>>", width_cm=13.0)
 P("PM_{2.5} varies little between classes, from 40.97 µg m⁻³ in LCZ E to 42.87 µg m⁻³ in LCZ 2. The larger built classes (LCZ 2, 3, 6, 8 and 9) "
   "and low plants all lie between 42.6 and 42.9 µg m⁻³, while water (41.44), bush and scrub (41.91) and dense trees "
   "(41.99) are slightly lower (Fig. 7b). Even the cleanest class is above the Indian annual standard of 40 µg m⁻³ "
   "[[cpcb2009]] and about eight times the WHO annual guideline of 5 µg m⁻³ [[who2021]]. CO class means span only "
   "0.84 mmol m⁻² (2.3%), from LCZ E (35.36) to LCZ 5 (36.20), with the built classes on the high side (Fig. 7a).")
-figure(MAPS / "Output result 2.png", "Fig. 7 Mean (c) CO column density (mmol m⁻²; Sentinel-5P TROPOMI L3) and (d) surface "
-       "PM_{2.5} (µg m⁻³; WashU ACAG, 2018) of each LCZ class, processed and classified as in Fig. 6", width_cm=13.0)
 P("AOD and O_{3} carry little LCZ signal. The lowest AOD class means occur in open mid-rise (LCZ 5; 0.391) and dense "
   "trees (LCZ A; 0.399), and the highest in low plants (LCZ D; 0.476) and the larger built classes (0.471–0.472), "
   "but the difference between built and natural zones is −0.1% (Fig. 8a). The O_{3} class means differ by 0.15 DU in "
   "total (Fig. 8b); the map classes are therefore numerically distinct but carry no physical meaning, as noted in "
   "Section 4.2.")
+figure(MAPS / "output result 1.png", "Fig. 6 Mean (a) SO_{2} and (b) NO_{2} column density (µmol m⁻²) of each LCZ class, "
+       "mapped onto the LCZ map; Sentinel-5P TROPOMI L3 synthetic 2018 annual means on the 100 m grid, five classes by "
+       "Jenks natural breaks <<move the in-layout data note into this caption before submission>>", width_cm=13.0)
+figure(MAPS / "Output result 2.png", "Fig. 7 Mean (c) CO column density (mmol m⁻²; Sentinel-5P TROPOMI L3) and (d) surface "
+       "PM_{2.5} (µg m⁻³; WashU ACAG, 2018) of each LCZ class, processed and classified as in Fig. 6", width_cm=13.0)
+figure(JF / "Fig_B_LCZ_fingerprint_matrix.png", "Fig. 9 Air-quality profiles of the LCZ classes of Bhopal, 2018. Dot "
+       "colour shows the departure of the class mean from the city mean in units of the city-wide SD (capped at ±1.5) "
+       "and dot area is proportional to class area; rows are ordered by Ward clustering of the six standardised "
+       "departures, and columns by η². The bars give the class area on the 100 m grid", width_cm=15.0)
+
 figure(MAPS / "Output result 3.png", "Fig. 8 Mean (e) O_{3} total column (DU; Sentinel-5P TROPOMI L3) and (f) AOD at "
        "550 nm (MODIS MAIAC, 2018, water masked) of each LCZ class, processed and classified as in Fig. 6; the O_{3} "
        "classes span 0.15 DU", width_cm=13.0)
@@ -643,11 +648,6 @@ P("Standardising the class departures by the city-wide SD of each variable shows
   "bare soil, have low NO_{2} and CO and, for most of them, high SO_{2}. Bare rock or paved (LCZ E) forms its own branch, "
   "with the lowest NO_{2}, CO and PM_{2.5} and the highest SO_{2}, which reflects its location in the south-western "
   "corner of the study area rather than its surface type.")
-figure(JF / "Fig_B_LCZ_fingerprint_matrix.png", "Fig. 9 Air-quality profiles of the LCZ classes of Bhopal, 2018. Dot "
-       "colour shows the departure of the class mean from the city mean in units of the city-wide SD (capped at ±1.5) "
-       "and dot area is proportional to class area; rows are ordered by Ward clustering of the six standardised "
-       "departures, and columns by η². The bars give the class area on the 100 m grid", width_cm=15.0)
-
 H2("4.5 Ground observations")
 s = st_m.set_index(["station", "month"])
 P("The six MPPCB stations record a strong seasonal contrast (Fig. 10). In February, monthly mean PM_{10} ranged from "
