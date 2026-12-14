@@ -634,11 +634,6 @@ figure(MAPS / "output result 1.png", "Fig. 6 Mean (a) SO_{2} and (b) NO_{2} colu
        "Jenks natural breaks <<move the in-layout data note into this caption before submission>>", width_cm=13.0)
 figure(MAPS / "Output result 2.png", "Fig. 7 Mean (c) CO column density (mmol m⁻²; Sentinel-5P TROPOMI L3) and (d) surface "
        "PM_{2.5} (µg m⁻³; WashU ACAG, 2018) of each LCZ class, processed and classified as in Fig. 6", width_cm=13.0)
-figure(JF / "Fig_B_LCZ_fingerprint_matrix.png", "Fig. 9 Air-quality profiles of the LCZ classes of Bhopal, 2018. Dot "
-       "colour shows the departure of the class mean from the city mean in units of the city-wide SD (capped at ±1.5) "
-       "and dot area is proportional to class area; rows are ordered by Ward clustering of the six standardised "
-       "departures, and columns by η². The bars give the class area on the 100 m grid", width_cm=15.0)
-
 figure(MAPS / "Output result 3.png", "Fig. 8 Mean (e) O_{3} total column (DU; Sentinel-5P TROPOMI L3) and (f) AOD at "
        "550 nm (MODIS MAIAC, 2018, water masked) of each LCZ class, processed and classified as in Fig. 6; the O_{3} "
        "classes span 0.15 DU", width_cm=13.0)
@@ -648,6 +643,10 @@ P("Standardising the class departures by the city-wide SD of each variable shows
   "bare soil, have low NO_{2} and CO and, for most of them, high SO_{2}. Bare rock or paved (LCZ E) forms its own branch, "
   "with the lowest NO_{2}, CO and PM_{2.5} and the highest SO_{2}, which reflects its location in the south-western "
   "corner of the study area rather than its surface type.")
+figure(JF / "Fig_B_LCZ_fingerprint_matrix.png", "Fig. 9 Air-quality profiles of the LCZ classes of Bhopal, 2018. Dot "
+       "colour shows the departure of the class mean from the city mean in units of the city-wide SD (capped at ±1.5) "
+       "and dot area is proportional to class area; rows are ordered by Ward clustering of the six standardised "
+       "departures, and columns by η². The bars give the class area on the 100 m grid", width_cm=15.0)
 H2("4.5 Ground observations")
 s = st_m.set_index(["station", "month"])
 P("The six MPPCB stations record a strong seasonal contrast (Fig. 10). In February, monthly mean PM_{10} ranged from "
