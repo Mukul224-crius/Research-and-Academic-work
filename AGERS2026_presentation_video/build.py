@@ -1,6 +1,6 @@
 import json, subprocess, numpy as np, soundfile as sf
 meta = json.load(open("a/meta.json"))
-LEAD, TAIL, XF, SR = 0.6, 0.6, 0.5, 24000
+LEAD, TAIL, XF, SR = 0.45, 0.45, 0.4, 24000
 L = [m["dur"] + LEAD + TAIL for m in meta]
 T = [sum(L[j] - XF for j in range(i)) for i in range(len(L))]
 total = T[-1] + L[-1]
@@ -22,7 +22,7 @@ open("AGERS2026_1571358824_presentation.srt", "w").write("\n".join(srt))
 # video
 inp, fc = [], []
 for i, m in enumerate(meta):
-    inp += ["-loop", "1", "-framerate", "25", "-t", "%.3f" % L[i], "-i", "hd/s-%02d.png" % m["slide"]]
+    inp += ["-loop", "1", "-framerate", "15", "-t", "%.3f" % L[i], "-i", "hd/s-%02d.png" % m["slide"]]
     fc.append(f"[{i}:v]scale=1920:1080,setsar=1,format=yuv420p[v{i}]")
 prev = "v0"
 for i in range(1, len(meta)):
@@ -31,8 +31,8 @@ for i in range(1, len(meta)):
 fc.append(f"[{prev}]fade=t=in:st=0:d=0.6,fade=t=out:st={total-0.8:.3f}:d=0.8[vout]")
 cmd = ["ffmpeg", "-y", "-loglevel", "error"] + inp + ["-i", "narration.wav", "-i", "AGERS2026_1571358824_presentation.srt",
        "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", f"{len(meta)}:a", "-map", f"{len(meta)+1}:s",
-       "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-tune", "stillimage", "-r", "25",
-       "-c:a", "aac", "-b:a", "192k", "-c:s", "mov_text", "-metadata:s:s:0", "language=eng",
+       "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-tune", "stillimage", "-r", "15", "-g", "150", "-x264-params", "keyint=150:min-keyint=15",
+       "-c:a", "aac", "-b:a", "96k", "-ac", "1", "-c:s", "mov_text", "-metadata:s:s:0", "language=eng",
        "-movflags", "+faststart", "-t", "%.3f" % total, "AGERS2026_1571358824_presentation.mp4"]
 subprocess.run(cmd, check=True)
 print("total %.1f s" % total)
