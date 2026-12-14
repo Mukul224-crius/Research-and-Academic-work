@@ -15,7 +15,9 @@ from matplotlib.lines import Line2D
 from scipy.cluster.hierarchy import linkage, dendrogram
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-FIG = ROOT / "figures"; FIG.mkdir(exist_ok=True)
+import os
+JOURNAL = os.environ.get("JOURNAL") == "1"   # journal mode: no in-figure titles/notes (they go in captions)
+FIG = ROOT / ("figures/journal" if JOURNAL else "figures"); FIG.mkdir(exist_ok=True)
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 BLUE, RED, MID = "#1757ac", "#c42b2c", "#efefef"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8.5, "axes.edgecolor": INK2,
@@ -87,7 +89,7 @@ a2.set_xlabel("Built − natural LCZ mean, in city-wide SD units")
 a2.set_title("(b) Built (2–9) vs land-cover (A–G)")
 a2.grid(axis="x", color=GRID, lw=0.6); a2.set_axisbelow(True); clean(a2)
 a2.tick_params(axis="y", length=0)
-fig.text(0.01, -0.13, "Area-weighted means of 41,982 pixels (100 m). Pixels are spatially autocorrelated, "
+if not JOURNAL: fig.text(0.01, -0.13, "Area-weighted means of 41,982 pixels (100 m). Pixels are spatially autocorrelated, "
          "so values are descriptive; no significance test is implied.\nO$_3$ = total column; SO$_2$ near "
          "the TROPOMI detection limit (9 valid months).", fontsize=6.8, color=INK2)
 fig.savefig(FIG / "Fig_A_LCZ_explanatory_power.png", dpi=600, bbox_inches="tight"); plt.close(fig)
@@ -127,9 +129,9 @@ sm = plt.cm.ScalarMappable(cmap=DIV, norm=TwoSlopeNorm(0, -LIM, LIM))
 cax = fig.add_axes([0.42, 0.06, 0.30, 0.018])
 cb = fig.colorbar(sm, cax=cax, orientation="horizontal", extend="both")
 cb.set_label("Class mean − city mean, in city-wide SD units (capped at ±1.5)", fontsize=7.5)
-fig.suptitle("LCZ air-quality fingerprints, Bhopal 2018 (columns ordered by η²)",
+if not JOURNAL: fig.suptitle("LCZ air-quality fingerprints, Bhopal 2018 (columns ordered by η²)",
              x=0.01, ha="left", fontsize=10, fontweight="bold", y=0.995)
-fig.text(0.01, -0.06, "Dot area ∝ class area. Rows clustered (Ward linkage) on the six standardized "
+if not JOURNAL: fig.text(0.01, -0.06, "Dot area ∝ class area. Rows clustered (Ward linkage) on the six standardized "
          "anomalies. LCZ 2 (0.22 km²) and 5 (0.34 km²) are very small samples.",
          fontsize=6.8, color=INK2)
 fig.subplots_adjust(left=0.02, right=0.98, top=0.88, bottom=0.14)
@@ -173,7 +175,7 @@ for ax, (p, lim, lab) in zip(axs, [("PM10", 100, "PM$_{10}$"), ("PM25", 60, "PM$
     ax.set_title(f"{'(a)' if ax is axs[0] else '(b)'} {lab}, monthly station mean")
     ax.set_ylabel("µg m$^{-3}$"); ax.grid(axis="y", color=GRID, lw=0.6); ax.set_axisbelow(True); clean(ax)
     ax.set_ylim(0, max(lim * 1.25, sm_[f"{p}_mean"].max() * 1.1))
-fig.text(0.01, -0.03, "MPPCB manual stations (R = residential, C = commercial, I = industrial). "
+if not JOURNAL: fig.text(0.01, -0.03, "MPPCB manual stations (R = residential, C = commercial, I = industrial). "
          "Rain days and one incomplete row excluded. Monthly means of 24 h samples, not annual values.",
          fontsize=6.8, color=INK2)
 fig.tight_layout(rect=(0, 0, 1, 0.86))
