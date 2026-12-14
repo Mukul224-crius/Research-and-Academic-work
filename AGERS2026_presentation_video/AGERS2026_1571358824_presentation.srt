@@ -1,0 +1,646 @@
+1
+00:00:00,600 --> 00:00:01,944
+Good day, everyone.
+
+2
+00:00:02,224 --> 00:00:08,698
+Welcome to this presentation for the 2026
+IEEE Asia-Pacific Conference on
+
+3
+00:00:08,698 --> 00:00:14,640
+Geosciences, Electronics and Remote
+Sensing Technology, AGERS 2026.
+
+4
+00:00:15,270 --> 00:00:16,806
+Our paper is titled:
+
+5
+00:00:17,086 --> 00:00:22,467
+Machine Learning-Based Urban Morphological
+Signature Mapping Using Open Building
+
+6
+00:00:22,467 --> 00:00:24,553
+Footprints and UMAP Clustering:
+
+7
+00:00:24,833 --> 00:00:27,222
+A Grid-Based Assessment in Bhopal City.
+
+8
+00:00:27,852 --> 00:00:33,703
+I am Mukul Maravi, presenting this work
+together with Doctor Janki Prasad and
+Bikash
+
+9
+00:00:33,703 --> 00:00:39,346
+Das, from the Department of Geography,
+Faculty of Earth Science, at Indira Gandhi
+
+10
+00:00:39,346 --> 00:00:43,873
+National Tribal University, Amarkantak, in
+Madhya Pradesh, India.
+
+11
+00:00:45,203 --> 00:00:47,699
+Let me begin with why this study is
+needed.
+
+12
+00:00:48,329 --> 00:00:53,516
+Across developing-country cities, rapid
+and often unplanned urban expansion has
+
+13
+00:00:53,516 --> 00:00:55,945
+outpaced conventional planning tools.
+
+14
+00:00:56,575 --> 00:01:01,992
+Land use and land cover classification
+captures coarse functional categories, but
+
+15
+00:01:01,992 --> 00:01:07,609
+not physical morphology: building density,
+footprint size, and how these vary across
+
+16
+00:01:07,609 --> 00:01:08,010
+space.
+
+17
+00:01:08,640 --> 00:01:15,765
+India's urban population is projected to
+rise from 31.8 percent in 2011 to 38.2
+
+18
+00:01:15,765 --> 00:01:23,070
+percent by 2036, with growth concentrated
+in understudied Tier-Two and Tier-Three
+
+19
+00:01:23,070 --> 00:01:23,701
+cities.
+
+20
+00:01:24,331 --> 00:01:30,045
+Bhopal, the capital of Madhya Pradesh,
+combines a dense historic core with
+rapidly
+
+21
+00:01:30,045 --> 00:01:34,852
+expanding peri-urban fringes, yet it lacks
+a quantitative, grid-based
+
+22
+00:01:34,852 --> 00:01:38,475
+characterisation of its morphological
+heterogeneity.
+
+23
+00:01:39,105 --> 00:01:44,447
+Our objective was to build a replicable,
+low-cost, machine-learning framework that
+
+24
+00:01:44,447 --> 00:01:49,594
+uses only open building-footprint and
+settlement data to map and validate urban
+
+25
+00:01:49,594 --> 00:01:51,223
+morphological signatures.
+
+26
+00:01:52,553 --> 00:01:58,731
+Our study area is the Bhopal Municipal
+Corporation, covering about 411 square
+
+27
+00:01:58,731 --> 00:01:59,614
+kilometres.
+
+28
+00:02:00,244 --> 00:02:07,214
+Over it, we laid a one kilometre by one
+kilometre analytical grid, in UTM Zone 43
+
+29
+00:02:07,214 --> 00:02:10,484
+North, giving 495 grid cells in total.
+
+30
+00:02:11,114 --> 00:02:18,003
+Our main data source is Google Research's
+Open Building Footprints, version three:
+
+31
+00:02:18,003 --> 00:02:23,381
+143,864 building polygons, acquired
+through Google Earth Engine.
+
+32
+00:02:24,011 --> 00:02:30,109
+As a complementary layer, we used the ten-
+metre World Settlement Footprint 2015,
+
+33
+00:02:30,109 --> 00:02:30,795
+from DLR.
+
+34
+00:02:31,425 --> 00:02:38,998
+Four hundred and twenty-three of the 495
+cells, or 85.5 percent, contain buildings.
+
+35
+00:02:39,278 --> 00:02:44,551
+The remaining 72 boundary-margin cells
+were zero-filled, treated as the minimum
+
+36
+00:02:44,551 --> 00:02:46,019
+rather than discarded.
+
+37
+00:02:46,649 --> 00:02:50,703
+Buildings crossing a cell boundary are
+counted in every cell they touch.
+
+38
+00:02:52,033 --> 00:02:56,043
+This flow chart summarises our methodology
+in three stages.
+
+39
+00:02:56,673 --> 00:02:59,575
+The first stage is data and feature
+engineering.
+
+40
+00:02:59,855 --> 00:03:04,952
+We acquired the footprint data, integrated
+it with the one-kilometre grid, and
+
+41
+00:03:04,952 --> 00:03:10,375
+derived indicators for each cell: building
+count and density, the mean, maximum and
+
+42
+00:03:10,375 --> 00:03:15,407
+standard deviation of footprint area, and
+a composite urban morphology index.
+
+43
+00:03:15,687 --> 00:03:22,087
+Five indicators were then standardised as
+z-scores across all 495 cells.
+
+44
+00:03:22,717 --> 00:03:26,429
+The second stage is dimensionality
+reduction and clustering.
+
+45
+00:03:26,709 --> 00:03:31,984
+UMAP projects the five indicators into a
+two-dimensional embedding, with fifteen
+
+46
+00:03:31,984 --> 00:03:35,413
+neighbours and a minimum distance of zero
+point one.
+
+47
+00:03:35,693 --> 00:03:39,810
+K-Means, with k equal to six, is then
+applied to this embedding.
+
+48
+00:03:40,440 --> 00:03:42,381
+The third stage is validation.
+
+49
+00:03:42,661 --> 00:03:47,828
+We test cluster-internal validity and
+stability, and spatial autocorrelation
+with
+
+50
+00:03:47,828 --> 00:03:49,040
+Moran's I and LISA.
+
+51
+00:03:49,670 --> 00:03:53,830
+The output is six validated urban
+morphological signatures.
+
+52
+00:03:55,160 --> 00:03:56,419
+Now to the results.
+
+53
+00:03:56,699 --> 00:04:02,608
+Clustering the UMAP embedding delineates
+six interpretable morphological
+signatures.
+
+54
+00:04:03,238 --> 00:04:08,949
+The first is Open Land and Water, with 73
+cells, where building count and density
+
+55
+00:04:08,949 --> 00:04:09,937
+are near zero.
+
+56
+00:04:10,567 --> 00:04:15,746
+The second is Sparse Peri-Urban, with 85
+cells, showing low building counts and
+
+57
+00:04:15,746 --> 00:04:16,860
+small footprints.
+
+58
+00:04:17,490 --> 00:04:22,772
+Third, Low-Density Residential, with 70
+cells, has moderate footprints but low
+
+59
+00:04:22,772 --> 00:04:23,314
+density.
+
+60
+00:04:23,944 --> 00:04:29,283
+Fourth, Medium-Density Residential, with
+62 cells, is intermediate on all
+
+61
+00:04:29,283 --> 00:04:30,088
+indicators.
+
+62
+00:04:30,718 --> 00:04:36,985
+Fifth, the Urban Core, or High-Intensity
+Built-Up class, with 72 cells, has the
+
+63
+00:04:36,985 --> 00:04:43,569
+highest mean building count, about 962
+buildings per cell, and the highest
+density,
+
+64
+00:04:43,569 --> 00:04:43,966
+0.32.
+
+65
+00:04:44,596 --> 00:04:51,592
+And sixth, the Compact Urban Fabric, with
+133 cells, has the largest mean footprint,
+
+66
+00:04:51,592 --> 00:04:58,420
+417 square metres, and the most variable
+footprint size, with a standard deviation
+
+67
+00:04:58,420 --> 00:05:00,169
+of 736 square metres.
+
+68
+00:05:00,449 --> 00:05:03,799
+These are large institutional and
+commercial structures.
+
+69
+00:05:05,129 --> 00:05:06,942
+How robust are these clusters?
+
+70
+00:05:07,222 --> 00:05:11,617
+We computed silhouette and Davies-Bouldin
+scores in two feature spaces.
+
+71
+00:05:12,247 --> 00:05:20,430
+In the UMAP embedding, across all 495
+cells, the silhouette is 0.567 and the
+
+72
+00:05:20,430 --> 00:05:23,660
+Davies-Bouldin index is 0.554.
+
+73
+00:05:24,290 --> 00:05:31,302
+In the original five-indicator space,
+however, the silhouette drops to 0.229,
+and
+
+74
+00:05:31,302 --> 00:05:34,765
+the Davies-Bouldin index rises to 1.090.
+
+75
+00:05:35,045 --> 00:05:37,605
+We report this openly as a limitation.
+
+76
+00:05:38,235 --> 00:05:43,339
+A scan of k from two to ten shows that six
+is not the silhouette-maximising
+
+77
+00:05:43,339 --> 00:05:43,952
+solution.
+
+78
+00:05:44,232 --> 00:05:51,848
+Several other values score higher,
+including nine and ten, at 0.598 and
+0.592.
+
+79
+00:05:52,128 --> 00:05:56,608
+Six was chosen for interpretability, not
+statistical optimality.
+
+80
+00:05:57,238 --> 00:06:04,252
+Across ten random seeds and nine UMAP
+settings, the mean adjusted Rand index is
+
+81
+00:06:04,252 --> 00:06:09,846
+about 0.78 to 0.79: moderate-to-high, but
+imperfect, agreement.
+
+82
+00:06:10,476 --> 00:06:17,168
+Plain K-Means without UMAP agrees only
+weakly with our clustering, with an
+adjusted
+
+83
+00:06:17,168 --> 00:06:22,167
+Rand index of 0.29, so UMAP materially
+reshapes the partition.
+
+84
+00:06:23,497 --> 00:06:25,801
+This dashboard brings the results
+together.
+
+85
+00:06:26,431 --> 00:06:31,706
+At the top left, the violin plots show the
+clustering stability, across seeds and
+
+86
+00:06:31,706 --> 00:06:32,617
+UMAP settings.
+
+87
+00:06:32,897 --> 00:06:39,747
+Both sit around 0.8, well above the dashed
+line for the raw-space K-Means baseline,
+
+88
+00:06:39,747 --> 00:06:40,407
+at 0.29.
+
+89
+00:06:41,037 --> 00:06:46,111
+The centre table compares the validity
+metrics, and the radar chart compares the
+six
+
+90
+00:06:46,111 --> 00:06:47,138
+cluster profiles.
+
+91
+00:06:47,768 --> 00:06:52,902
+Below, the silhouette curve shows the
+k-scan, with k equal to six highlighted,
+and
+
+92
+00:06:52,902 --> 00:06:55,469
+the donut gives the size of each cluster.
+
+93
+00:06:56,099 --> 00:07:02,407
+And at the bottom right, three summary
+values: 85.5 percent of cells contain
+
+94
+00:07:02,407 --> 00:07:09,131
+buildings, 62.5 percent of the Urban Core
+cells fall in the LISA hotspot, and the
+
+95
+00:07:09,131 --> 00:07:11,289
+global Moran's I is 0.432.
+
+96
+00:07:12,619 --> 00:07:16,992
+Next, we asked whether the morphological
+pattern is spatially coherent.
+
+97
+00:07:17,622 --> 00:07:26,862
+Global Moran's I on the composite urban
+morphology index is 0.432, with a Z-score
+of
+
+98
+00:07:26,862 --> 00:07:33,131
+12.05 and a p-value of 0.001 from a
+999-permutation test.
+
+99
+00:07:33,411 --> 00:07:37,379
+This is strong, significant positive
+spatial autocorrelation.
+
+100
+00:07:38,009 --> 00:07:44,683
+Local LISA analysis identifies 71 cells in
+a significant High-High cluster in the
+
+101
+00:07:44,683 --> 00:07:48,143
+historic core, with a mean index of 0.462.
+
+102
+00:07:48,423 --> 00:07:55,571
+It also identifies 58 cells in a Low-Low
+cluster at the periphery, with a mean
+index
+
+103
+00:07:55,571 --> 00:07:56,337
+of 0.208.
+
+104
+00:07:56,967 --> 00:08:03,802
+For cross-validation, 45 of the 72 cells
+in the K-Means Urban Core cluster, or 62.5
+
+105
+00:08:03,802 --> 00:08:08,743
+percent, also fall within the significant
+High-High hotspot.
+
+106
+00:08:09,373 --> 00:08:14,557
+This corroborates the Urban Core as a
+genuine, spatially coherent concentration.
+
+107
+00:08:14,837 --> 00:08:19,322
+But it is not an independent accuracy
+assessment of the full six-cluster
+
+108
+00:08:19,322 --> 00:08:20,256
+classification.
+
+109
+00:08:21,586 --> 00:08:26,711
+This slide shows our research poster,
+which presents the complete study on a
+single
+
+110
+00:08:26,711 --> 00:08:31,713
+page: the introduction, the datasets and
+methodology, the results and discussion,
+
+111
+00:08:31,713 --> 00:08:33,874
+the conclusion, and the references.
+
+112
+00:08:34,504 --> 00:08:38,862
+We welcome you to view it in full at the
+poster session, where we will be happy to
+
+113
+00:08:38,862 --> 00:08:40,563
+discuss the work in more detail.
+
+114
+00:08:41,893 --> 00:08:44,346
+Finally, the limitations and conclusion.
+
+115
+00:08:44,976 --> 00:08:49,612
+First, this is a cross-sectional analysis,
+so it does not capture temporal
+
+116
+00:08:49,612 --> 00:08:50,928
+morphological change.
+
+117
+00:08:51,558 --> 00:08:56,635
+Second, a finer 250-metre grid was not
+evaluated in this round.
+
+118
+00:08:56,915 --> 00:09:01,779
+It is priority future work, with a multi-
+resolution sensitivity analysis.
+
+119
+00:09:02,409 --> 00:09:06,996
+Third, boundary-crossing buildings can
+inflate counts and areas at cell edges.
+
+120
+00:09:07,626 --> 00:09:13,694
+Fourth, k equal to six is typologically
+motivated, not a uniquely determined
+ground
+
+121
+00:09:13,694 --> 00:09:14,133
+truth.
+
+122
+00:09:14,763 --> 00:09:19,841
+And fifth, the cluster labels have not yet
+been validated against independent
+
+123
+00:09:19,841 --> 00:09:22,677
+ground-truth imagery or socioeconomic
+data.
+
+124
+00:09:23,307 --> 00:09:28,765
+In conclusion, this study offers a
+replicable, transparently validated, and
+low-cost
+
+125
+00:09:28,765 --> 00:09:31,883
+framework for morphology-based urban
+monitoring.
+
+126
+00:09:32,163 --> 00:09:37,338
+It is designed for extension to other
+data-scarce Indian cities, pending
+independent
+
+127
+00:09:37,338 --> 00:09:38,201
+testing there.
+
+128
+00:09:39,531 --> 00:09:44,815
+These are the key references that support
+this work, including the original studies
+
+129
+00:09:44,815 --> 00:09:49,782
+on UMAP, LISA, the World Settlement
+Footprint, K-Means, and the silhouette and
+
+130
+00:09:49,782 --> 00:09:51,883
+Davies-Bouldin validity measures.
+
+131
+00:09:53,213 --> 00:09:55,389
+Thank you very much for your attention.
+
+132
+00:09:55,669 --> 00:09:57,845
+I would be glad to take your questions.
+
+133
+00:09:58,475 --> 00:10:03,786
+For further discussion, please contact me,
+Mukul Maravi, as corresponding author,
+
+134
+00:10:03,786 --> 00:10:07,392
+using the e-mail address and ORCID shown
+on this slide.
+
+135
+00:10:08,022 --> 00:10:08,875
+Thank you.
