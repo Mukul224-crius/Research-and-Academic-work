@@ -32,6 +32,8 @@ REF = {
  "demuzere2019": "Demuzere M, Bechtel B, Middel A, Mills G. Mapping Europe into local climate zones. PLoS One. 2019;14(4):e0214474. https://doi.org/10.1371/journal.pone.0214474",
  "demuzere2022": "Demuzere M, Kittner J, Martilli A, Mills G, Moede C, Stewart ID, van Vliet J, Bechtel B. A global map of local climate zones to support earth system modelling and urban-scale environmental science. Earth Syst Sci Data. 2022;14(8):3835–73. https://doi.org/10.5194/essd-14-3835-2022",
  "demuzere2022data": "Demuzere M, Kittner J, Martilli A, Mills G, Moede C, Stewart ID, van Vliet J, Bechtel B. Global map of Local Climate Zones [dataset]. Zenodo; 2022. https://doi.org/10.5281/zenodo.6364594",
+ "chen2022": "Chen Y, Hu Y. The urban morphology classification under local climate zone scheme based on the improved method – a case study of Changsha, China. Urban Clim. 2022;45:101271. https://doi.org/10.1016/j.uclim.2022.101271",
+ "thomas2014": "Thomas G, Sherin AP, Ansar S, Zachariah EJ. Analysis of urban heat island in Kochi, India, using a modified local climate zone classification. Procedia Environ Sci. 2014;21:3–13. https://doi.org/10.1016/j.proenv.2014.09.002",
  "kotharkar2018": "Kotharkar R, Bagade A. Local climate zone classification for Indian cities: a case study of Nagpur. Urban Clim. 2018;24:369–92. https://doi.org/10.1016/j.uclim.2017.03.003",
  "kotharkar2019a": "Kotharkar R, Bagade A, Agrawal A. Investigating local climate zones for outdoor thermal comfort assessment in an Indian city. Geogr Pannonica. 2019;23(4):318–28. https://doi.org/10.5937/gp23-24251",
  "kotharkar2019b": "Kotharkar R, Bagade A, Ramesh A. Assessing urban drivers of canopy layer urban heat island: a numerical modeling approach. Landsc Urban Plan. 2019;190:103586. https://doi.org/10.1016/j.landurbplan.2019.05.017",
@@ -328,10 +330,10 @@ P("Air pollution is among the most direct links between urban form and human hea
 P("The Local Climate Zone (LCZ) scheme offers a standard vocabulary for such types. It divides urban and rural "
   "landscapes into ten built and seven land-cover classes defined by surface structure, cover and human activity at "
   "the local scale [[stewart2012]]. The scheme was designed for urban temperature studies and was shown to separate "
-  "thermally distinct zones [[stewart2014]]. The World Urban Database and Access Portal Tools protocol made LCZ mapping "
+  "thermally distinct zones [[stewart2014]], and has been adapted to local morphology [[chen2022]]. The World Urban Database and Access Portal Tools protocol made LCZ mapping "
   "repeatable [[bechtel2015]], and the approach was scaled first to a continental map of Europe [[demuzere2019]] and "
-  "then to a global 100 m LCZ map [[demuzere2022]]. Because the global product applies one legend and one method "
-  "everywhere, LCZ-based results from different cities can be compared directly.")
+  "then to a global 100 m LCZ map [[demuzere2022]]. Its single legend makes results comparable between "
+  "cities.")
 P("The same properties that control urban temperature, such as building density, height, the share of pervious "
   "surface and the intensity of activity, also influence emission density and ventilation, so LCZ classes are "
   "plausible units for air-quality analysis. Recent studies support this. Block-scale monitoring in Shenyang found "
@@ -340,7 +342,8 @@ P("The same properties that control urban temperature, such as building density,
   "influence of LCZ classes on NO_{2} and particulate matter is not simply ranked by their concentration levels "
   "[[bai2026]], and in Barcelona LCZ-based urban morphology, Sentinel-5P pollutants and disease prevalence were "
   "analysed together [[hidalgo2026]]. Evidence of this kind for Indian cities is scarce.")
-P("In India, LCZ research has concentrated on heat. LCZ delineation was adapted to the heterogeneous fabric of "
+P("In India, LCZ research has concentrated on heat. A modified LCZ scheme was used to study the heat "
+  "island of Kochi [[thomas2014]], LCZ delineation was adapted to the heterogeneous fabric of "
   "Nagpur [[kotharkar2018]], LCZ classes were related to outdoor thermal comfort and canopy-layer heat islands "
   "[[kotharkar2019a,kotharkar2019b]], seasonal land surface temperature (LST) was compared across the LCZs of major "
   "metropolitan cities [[saxena2023]], and multi-temporal LCZ change was mapped for Pune [[saha2025]]. Bhopal, the "
@@ -367,7 +370,7 @@ P("Bhopal lies on the Malwa plateau in central India and has a composite climate
   "peri-urban fringe of farmland (Fig. 1). The study area is the Bhopal municipal area shown in Fig. 1, "
   "projected to WGS 84 / UTM zone 43N (EPSG:32643). Its "
   "bounding rectangle spans 731,111–759,754 m E and 2,557,602–2,583,200 m N (733.2 km²), of which 411.5 km² carry a "
-  "valid LCZ code at the reprojected LCZ resolution.")
+  "valid LCZ code.")
 figure(JF / "Fig_location_map.png", "Fig. 1 Location of the study area: India and the position of Bhopal (top "
        "left), Bhopal district (bottom left) and the Bhopal municipal area with railway, main roads, road network, water "
        "and green areas (right), WGS 84 coordinates. Base maps and vector layers © OpenStreetMap contributors; roads "
@@ -441,11 +444,10 @@ P("TROPOMI on Sentinel-5P provides daily global columns of trace gases at a nadi
   "from the MODIS MAIAC MCD19A2 product [[lyapustin2018]], restricted to best-quality retrievals, averaged over 2018 "
   "and masked over water bodies.")
 P("All six fields were reprojected to EPSG:32643 and resampled bilinearly to a common 100 m grid aligned with the "
-  "LCZ map, which gave 41,982 valid cells (≈419.8 km²; AOD 41,044 cells after water masking). Bilinear resampling "
-  "interpolates between source cells; it does not add information at 100 m, and the effective resolution of each "
-  "field remains that of its source (Table 1). Layer statistics were computed in QGIS and per-LCZ statistics in Earth Engine; the two "
+  "LCZ map, which gave 41,982 valid cells (≈419.8 km²; AOD 41,044 cells after water masking). This adds no information "
+  "at 100 m; each field keeps its source resolution (Table 1). Layer statistics were computed in QGIS and per-LCZ statistics in Earth Engine; the two "
   "sets of means agree to within 0.3%.")
-P("Three properties of these data condition every result that follows and are stated once here. First, the TROPOMI "
+P("Three properties of these data condition every result. First, the TROPOMI "
   "variables are vertical columns, not near-surface concentrations; the tropospheric NO_{2} column is the closest to "
   "surface exposure, whereas the O_{3} total column is dominated by the stratosphere and the CO column by the "
   "regional background. Ground-based validation reports a negative bias of the TROPOMI tropospheric NO_{2} column of "
