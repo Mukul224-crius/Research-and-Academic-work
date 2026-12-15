@@ -138,7 +138,7 @@ cb = fig.add_axes([(dx + 0.15) / W, 3.26 / H, 2.26 / W, 0.16 / H]); left = 0
 for k in sorted(LCZ_SHARE, key=lambda z: -LCZ_SHARE[z]):
     cb.barh(0, LCZ_SHARE[k], left=left, color=LCZ_COL[k], edgecolor="white", lw=0.3); left += LCZ_SHARE[k]
 cb.set_xlim(0, 100); cb.axis("off")
-lbl(dx + 1.28, 3.24, "LCZ composition  ·  H = 1.67, J = 0.65, LULC overlap 84.7%", fontsize=5.8, color=INK2)
+lbl(dx + 1.28, 3.24, "LCZ composition  ·  H = 1.67, J = 0.65, LULC overlap 86.3%", fontsize=5.8, color=INK2)
 # mini eta^2 lollipop (real values)
 ep = pd.read_csv(ROOT / "data/LCZ_explanatory_power_2018.csv").sort_values("eta2")
 nm = {"NO2": "NO₂", "SO2": "SO₂", "PM25": "PM₂.₅", "CO": "CO", "AOD550": "AOD", "O3": "O₃"}

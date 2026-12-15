@@ -303,7 +303,7 @@ P("Satellite air-quality products are usually summarised as one value per city, 
   "were combined with a 10 m Esri land-cover map, Sentinel-5P TROPOMI columns of NO_{2}, CO, SO_{2} and O_{3} "
   "(July 2018–June 2019), satellite-derived surface PM_{2.5} and MODIS MAIAC aerosol optical depth (AOD) for 2018. All "
   "layers were harmonised in Google Earth Engine on a 100 m grid. Thirteen LCZ classes cover 411.5 km²; "
-  "low plants (35.6%) and open low-rise (32.4%) dominate, and the LCZ and land-cover maps share 84.7% of their "
+  "low plants (35.6%) and open low-rise (32.4%) dominate, and the LCZ and land-cover maps share 86.3% of their "
   "harmonised composition. LCZ class explained 39.5% of the pixel variance of tropospheric NO_{2}, 21.1% for SO_{2}, "
   "20.9% for PM_{2.5} and 10% or less for CO, AOD and O_{3}. NO_{2} was 7.7% higher over built than over natural LCZs "
   "(standardised difference d = 1.02), highest in open mid-rise, compact low-rise and large low-rise zones. PM_{2.5} "
@@ -378,7 +378,7 @@ P("Table 1 lists the datasets. All satellite processing was done in Google Earth
 table("Table 1 Datasets used in this study",
       ["Dataset", "Variable (unit)", "Native resolution", "Period", "Source"],
       [["Global LCZ map, LCZ_Filter band", "LCZ class (code 1–17)", "≈100 m", "nominal 2018", "[[demuzere2022,demuzere2022data]]"],
-       ["Esri Sentinel-2 land use/land cover", "LULC class (code 1–11)", "10 m", "2017 (statistics); 2018 (map)", "[[karra2021]]"],
+       ["Esri Sentinel-2 land use/land cover", "LULC class (code 1–11)", "10 m", "2018", "[[karra2021]]"],
        ["Sentinel-5P TROPOMI L3 NO_{2}", "tropospheric column (µmol m⁻²)", "≈1113 m grid", "Jul 2018–Jun 2019", "[[veefkind2012]]"],
        ["Sentinel-5P TROPOMI L3 CO", "total column (mmol m⁻²)", "≈1113 m grid", "Jul 2018–Jun 2019", "[[veefkind2012]]"],
        ["Sentinel-5P TROPOMI L3 SO_{2}", "total column (µmol m⁻²)", "≈1113 m grid", "Oct 2018–Jun 2019", "[[veefkind2012]]"],
@@ -418,14 +418,13 @@ P("where *n*_{i} is the pixel count of class *i*, Δ*x* = Δ*y* = 95.1595 m and 
 equation(EQ_H); equation(EQ_D)
 P("The 10 m Esri land use/land cover map (LULC), produced from Sentinel-2 imagery with a deep-learning model "
   "[[karra2021]], served as an independent cross-check. Its legend codes water (1), trees (2), flooded vegetation (4), "
-  "crops (5), built area (7), bare ground (8) and rangeland (11) in Bhopal. The class statistics and the compositional comparison use "
-  "the 2017 annual layer, the epoch analysed in the authors’ earlier LCZ composition study, whereas Fig. 3 maps "
-  "the 2018 layer for visual comparison; the one-year offset is discussed in Section 5.3. Both maps were aggregated to four groups, built (LCZ 1–10; LULC 7), "
+  "crops (5), built area (7), bare ground (8) and rangeland (11) in Bhopal. The 2018 annual layer was used, the same year as the LCZ and "
+  "air-quality layers. Both maps were aggregated to four groups, built (LCZ 1–10; LULC 7), "
   "vegetated (LCZ 11–14; LULC 2, 4, 5, 11), bare (LCZ 15–16; LULC 8) and water (LCZ 17; LULC 1), and their group "
   "shares *a*_{g} and *b*_{g} were compared with the proportional overlap *O* and the Jensen–Shannon divergence "
   "[[lin1991]] in bits:")
 equation(EQ_O); equation(EQ_JSD, EQ_JSD2)
-P("The two maps differ in class semantics, scale and date, so *O* and JSD measure the consistency of their "
+P("The two maps differ in class semantics, scale and production method, so *O* and JSD measure the consistency of their "
   "composition. They are not accuracy measures, which would require a reference sample with a documented sampling "
   "design and a confusion matrix.")
 
@@ -505,36 +504,36 @@ P("The composition indices describe a moderately diverse mosaic dominated by a f
   "entropy is 1.669 nats, against a maximum of 2.565 for 13 equally large classes (*J* = 0.651). Two cells chosen at "
   "random belong to different classes in three of four cases (*D* = 0.747), yet the effective number of classes is "
   "only 5.3 (*N*_{1}) or 4.0 (*N*_{2}), and four classes account for more than 80% of the area.")
-table("Table 3 Composition indices of the LCZ map and the 10 m LULC map (2017) of Bhopal",
+table("Table 3 Composition indices of the LCZ map and the 10 m LULC map (2018) of Bhopal",
       ["Index", "LCZ", "LULC", "Note"],
       [["Classes present *S*", "13", "7", "of 17 (LCZ) and 9 (LULC)"],
-       ["Shannon entropy *H* (nats)", "1.669", "1.249", "Eq. 3"],
-       ["Evenness *J*", "0.651", "0.642", "Eq. 3"],
-       ["Gini–Simpson *D*", "0.747", "0.654", "Eq. 4"],
-       ["Effective classes *N*_{1} = e^{H}", "5.31", "3.49", "Eq. 4"],
-       ["Effective classes *N*_{2}", "3.96", "2.89", "Eq. 4"],
-       ["Largest class share", "0.356 (LCZ D)", "0.417 (built)", "Berger–Parker"],
-       ["Classes covering ≥ 80% of area", "4", "3", ""]],
-      note="LULC indices computed from the 2017 class areas in Table 4.", widths=[5.2, 3.0, 3.0, 4.6], size=9.5)
-P("The 10 m land-cover map gives a simpler picture of the same area (Table 4). Built area (41.71%) and crops "
-  "(39.92%) together cover 81.63% of the city, followed by rangeland (8.53%) and water (6.90%). After aggregation "
-  "to four groups, the two maps share 84.7% of their composition (*O* = 0.847) and the Jensen–Shannon divergence is "
-  "0.027 bits. Water agrees most closely (5.69% against 6.90%). The LCZ map assigns 12.5 percentage points more of "
-  "the city to built types and 14.0 points less to vegetated types, which is expected: built LCZs describe whole "
+       ["Shannon entropy *H* (nats)", "1.669", "1.175", "Eq. 3"],
+       ["Evenness *J*", "0.651", "0.604", "Eq. 3"],
+       ["Gini–Simpson *D*", "0.747", "0.638", "Eq. 4"],
+       ["Effective classes *N*_{1} = e^{H}", "5.31", "3.24", "Eq. 4"],
+       ["Effective classes *N*_{2}", "3.96", "2.76", "Eq. 4"],
+       ["Largest class share", "0.356 (LCZ D)", "0.433 (built)", "Berger–Parker"],
+       ["Classes covering ≥ 80% of area", "4", "2", ""]],
+      note="LULC indices computed from the 2018 class areas in Table 4.", widths=[5.2, 3.0, 3.0, 4.6], size=9.5)
+P("The 10 m land-cover map gives a simpler picture of the same area (Table 4). Built area (43.26%) and crops "
+  "(40.30%) together cover 83.56% of the city, followed by rangeland (9.55%) and water (5.78%). After aggregation "
+  "to four groups, the two maps share 86.3% of their composition (*O* = 0.863) and the Jensen–Shannon divergence is "
+  "0.025 bits. Water agrees most closely (5.69% against 5.78%). The LCZ map assigns 11.0 percentage points more of "
+  "the city to built types and 13.6 points less to vegetated types, which is expected: built LCZs describe whole "
   "neighbourhoods, including their gardens and open ground [[stewart2012]], whereas the 10 m built-area class labels "
   "individual built pixels [[karra2021]].")
-table("Table 4 Land-cover classes of the 10 m Esri LULC map (2017) and harmonised comparison with the LCZ map",
+table("Table 4 Land-cover classes of the 10 m Esri LULC map (2018) and harmonised comparison with the LCZ map",
       ["LULC class (code)", "Area (km²)", "Share (%)", "Group", "LCZ (%)", "LULC (%)", "Δ (pp)"],
-      [["Built area (7)", "171.567", "41.71", "Built", "54.24", "41.71", "+12.54"],
-       ["Crops (5)", "164.219", "39.92", "Vegetated", "37.30", "51.34", "−14.04"],
-       ["Rangeland (11)", "35.092", "8.53", "", "", "", ""],
-       ["Trees (2)", "8.740", "2.12", "", "", "", ""],
-       ["Flooded vegetation (4)", "3.128", "0.76", "", "", "", ""],
-       ["Bare ground (8)", "0.214", "0.05", "Bare", "2.77", "0.05", "+2.72"],
-       ["Water (1)", "28.398", "6.90", "Water", "5.69", "6.90", "−1.22"],
-       ["Total", "411.358", "100.00", "", "100.00", "100.00", "*O* = 0.847"]],
+      [["Built area (7)", "177.950", "43.26", "Built", "54.24", "43.26", "+10.98"],
+       ["Crops (5)", "165.786", "40.30", "Vegetated", "37.30", "50.92", "−13.62"],
+       ["Rangeland (11)", "39.288", "9.55", "", "", "", ""],
+       ["Trees (2)", "3.356", "0.82", "", "", "", ""],
+       ["Flooded vegetation (4)", "1.038", "0.25", "", "", "", ""],
+       ["Bare ground (8)", "0.160", "0.04", "Bare", "2.77", "0.04", "+2.73"],
+       ["Water (1)", "23.782", "5.78", "Water", "5.69", "5.78", "−0.09"],
+       ["Total", "411.358", "100.00", "", "100.00", "100.00", "*O* = 0.863"]],
       note="Area = pixels × 100 m². Vegetated group = crops, rangeland, trees and flooded vegetation (LULC) and LCZ A–D. "
-           "Δ = LCZ share − LULC share in percentage points; JSD = 0.027 bits.",
+           "Δ = LCZ share − LULC share in percentage points; JSD = 0.025 bits.",
       widths=[3.8, 2.0, 1.8, 2.1, 1.8, 1.8, 2.3], size=9.5, bold_last=True)
 
 figure(JF / "Fig3_LULC_LCZ.png", "Fig. 3 Land use/land cover from the 10 m Esri Sentinel-2 map (2018 annual composite; left) "
@@ -710,9 +709,7 @@ P("Because the workflow uses only open data processed in Google Earth Engine, it
 H2("5.3 Limitations")
 P("Several limitations qualify the results. The LCZ map inherits the uncertainty of the global classification, and "
   "no accuracy assessment with local reference data was possible; at 100 m, small or fragmented zones may be absorbed "
-  "into neighbouring classes. The land-cover statistics refer to 2017 while the LCZ and air-quality "
-  "layers refer to 2018; the compositional check "
-  "therefore spans a one-year offset, and land-cover change between the two years was not quantified. The satellite layers have native resolutions "
+  "into neighbouring classes. The satellite layers have native resolutions "
   "of about 1 km or coarser, and bilinear resampling to 100 m smooths rather than sharpens their patterns, so class "
   "means for small classes (LCZ 2, 5, B and C) depend on a few source pixels; the limits of the column measurements "
   "were set out in Section 3.2. The TROPOMI annual field covers July 2018 to June 2019 and was combined with "
@@ -725,7 +722,7 @@ H1("6 Conclusions")
 P("This study combined the global LCZ map, a 10 m land-cover map and six satellite-derived air-quality variables to "
   "examine how urban form structures air quality in Bhopal in 2018. Thirteen LCZ classes cover 411.5 km², dominated "
   "by low plants and open low-rise development, and the LCZ composition is consistent with the independent "
-  "land-cover map (84.7% overlap). LCZ class accounts for about 40% of the spatial variance of tropospheric NO_{2}, "
+  "land-cover map (86.3% overlap). LCZ class accounts for about 40% of the spatial variance of tropospheric NO_{2}, "
   "which is 7.7% higher over built than over natural zones and highest in compact low-rise, large low-rise and open "
   "mid-rise zones. PM_{2.5} varies little between zones but exceeds the national standard and the WHO guideline "
   "everywhere, and ground stations show that the problem peaks in winter. SO_{2}, CO, AOD and O_{3} carry little or "

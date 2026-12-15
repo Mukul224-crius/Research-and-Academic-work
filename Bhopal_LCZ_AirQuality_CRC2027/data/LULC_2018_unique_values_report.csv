@@ -1,0 +1,10 @@
+# QGIS Raster layer unique values report: LULC_2018_clipped.tif (band 1), EPSG:32643, 10 m pixels
+# Extent 731170,2557640 : 759670,2583140; 2850 x 2550 px; total 7267500; NoData 3153916; valid 4113584 (411.3584 km2)
+value,class,pixel_count,area_m2
+1,Water,237816,23781600
+2,Trees,33555,3355500
+4,Flooded vegetation,10379,1037900
+5,Crops,1657863,165786300
+7,Built area,1779495,177949500
+8,Bare ground,1595,159500
+11,Rangeland,392881,39288100
