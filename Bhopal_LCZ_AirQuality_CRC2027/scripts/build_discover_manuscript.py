@@ -362,8 +362,8 @@ H1("2 Study area")
 P("Bhopal lies on the Malwa plateau in central India and has a composite climate with a hot dry season, a monsoon "
   "season and a mild winter [[mistry2026]]. The city combines a dense historic core, planned residential sectors, "
   "institutional campuses and industrial estates with two large lakes in its western half and an expanding "
-  "peri-urban fringe of farmland (Fig. 1). The study area is the Bhopal municipal area shown in Fig. 1 "
-  "<<source of the municipal boundary file>>, projected to WGS 84 / UTM zone 43N (EPSG:32643). Its "
+  "peri-urban fringe of farmland (Fig. 1). The study area is the Bhopal municipal area shown in Fig. 1, "
+  "projected to WGS 84 / UTM zone 43N (EPSG:32643). Its "
   "bounding rectangle spans 731,111–759,754 m E and 2,557,602–2,583,200 m N (733.2 km²), of which 411.5 km² carry a "
   "valid LCZ code at the reprojected LCZ resolution.")
 figure(JF / "Fig_location_map.png", "Fig. 1 Location of the study area: India and the position of Bhopal (top "
