@@ -705,12 +705,11 @@ P("For city-scale reporting such as SDG indicator 11.6.2, Bhopal’s satellite-d
   "Bhopal [[mistry2025a]]. The cleaner values over water, trees and scrub support the protection of Bhopal’s lakes "
   "and green spaces, and the dominance of open low-rise development (32.4% of the area) suggests "
   "that the way peri-urban growth densifies will influence future NO_{2} exposure.")
-P("Because the workflow uses only open data processed in Google Earth Engine, it can be repeated, with the same "
-  "legend and method, for any city covered by the global LCZ map [[demuzere2022]]; adding LCZ classes to Earth "
+P("The open-data Earth Engine workflow can be repeated for any city covered by the global LCZ map [[demuzere2022]]; adding LCZ classes to Earth "
   "Engine analyses of Sentinel-5P data such as that for Kolkata [[bhaduri2025]] would allow intra-urban comparisons "
   "across Indian cities.")
 
-H2("5.3 Limitations")
+H2("5.3 Limitations and future scope")
 P("Several limitations qualify the results. The LCZ map inherits the uncertainty of the global classification, and "
   "no accuracy assessment with local reference data was possible; at 100 m, small or fragmented zones may be absorbed "
   "into neighbouring classes. The satellite layers have native resolutions "
@@ -719,7 +718,11 @@ P("Several limitations qualify the results. The LCZ map inherits the uncertainty
   "were set out in Section 3.2. The TROPOMI annual field covers July 2018 to June 2019 and was combined with "
   "calendar-year PM_{2.5} and AOD. The ground data cover two months at six stations without coordinates, so they "
   "provide context rather than an independent check. Finally, the analysis is cross-sectional and descriptive: it "
-  "shows where pollution and urban form coincide, not the causal effect of urban form on pollution.")
+  "shows where pollution and urban form coincide, not the causal effect of urban form on pollution. "
+  "Future work should extend the analysis to multi-year TROPOMI records to separate persistent from year-specific "
+  "patterns, validate the LCZ map with local reference samples, test the satellite gradients against georeferenced "
+  "continuous monitoring stations, and apply downscaling or machine-learning models that combine LCZ morphology with "
+  "traffic, emission and meteorological predictors.")
 
 # ======================================================================= 6 CONCLUSIONS
 H1("6 Conclusions")
@@ -729,19 +732,15 @@ P("This study combined the global LCZ map, a 10 m land-cover map and six satelli
   "land-cover map (86.3% overlap). LCZ class accounts for about 40% of the spatial variance of tropospheric NO_{2}, "
   "which is 7.7% higher over built than over natural zones and highest in compact low-rise, large low-rise and open "
   "mid-rise zones. PM_{2.5} varies little between zones but exceeds the national standard and the WHO guideline "
-  "everywhere, and ground stations show that the problem peaks in winter. SO_{2}, CO, AOD and O_{3} carry little or "
-  "no interpretable LCZ signal at the resolution of the available data. For planning, the results suggest a two-level "
+  "everywhere, and ground stations show that the problem peaks in winter. SO_{2}, CO, AOD and O_{3} carry little interpretable LCZ signal. For planning, the results suggest a two-level "
   "strategy for Bhopal: airshed-wide and seasonal action on particulate matter, and LCZ-targeted measures for "
-  "NO_{2} in the zones where urban form and the urban plume coincide. Future work should add multi-year TROPOMI "
-  "records, georeferenced continuous monitoring and locally validated LCZ maps to test these patterns.")
+  "NO_{2} in the zones where urban form and the urban plume coincide.")
 
 # ======================================================================= DECLARATIONS
 H1("Declarations")
 for head, txt in [
  ("Acknowledgements", "The authors thank the GIS Laboratory of the Department of Geography, Indira Gandhi National "
-  "Tribal University, Amarkantak, for computing facilities, and the producers of the global LCZ map, the Esri land "
-  "cover map, the Sentinel-5P, ACAG and MAIAC products and the MPPCB monitoring reports for making their data "
-  "available."),
+  "Tribal University, Amarkantak, for computing facilities, and the producers of all datasets used."),
  ("Author contributions", "M.M.: conceptualisation, data curation, formal analysis, methodology, "
   "visualisation, writing – original draft. J.P.: supervision, writing – review and editing. B.D.: validation of "
   "data processing, writing – review and editing. All authors read and approved the final manuscript."),
@@ -749,9 +748,7 @@ for head, txt in [
  ("Data availability", "The global LCZ map is available from Zenodo (https://doi.org/10.5281/zenodo.6364594) and in "
   "Google Earth Engine; the Esri land cover, Sentinel-5P, ACAG PM_{2.5} and MAIAC AOD data are openly available "
   "through the sources in Table 1; the MPPCB monitoring reports are published by the Madhya Pradesh Pollution "
-  "Control Board. The derived per-LCZ statistics, layer statistics and station monthly means are provided as "
-  "Supplementary Information (Online Resource 1); supplementary tables and the Earth Engine and Python processing "
-  "scripts are provided in Online Resource 2."),
+  "Control Board. Derived statistics are provided in Online Resource 1, and supplementary tables and the Earth Engine and Python scripts in Online Resource 2."),
  ("Use of AI tools", "An AI assistant (Claude, Anthropic) was used to help draft and edit the "
   "text, write plotting code and check reference metadata. The authors designed the study, carried out the data "
   "processing and mapping, verified all numbers, citations and interpretations, and take full responsibility for the "
