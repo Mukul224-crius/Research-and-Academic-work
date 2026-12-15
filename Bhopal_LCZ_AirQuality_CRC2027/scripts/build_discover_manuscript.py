@@ -750,8 +750,8 @@ for head, txt in [
   "Google Earth Engine; the Esri land cover, Sentinel-5P, ACAG PM_{2.5} and MAIAC AOD data are openly available "
   "through the sources in Table 1; the MPPCB monitoring reports are published by the Madhya Pradesh Pollution "
   "Control Board. The derived per-LCZ statistics, layer statistics and station monthly means are provided as "
-  "Supplementary Information (Online Resource 1). The processing scripts are available from the corresponding author "
-  "on reasonable request."),
+  "Supplementary Information (Online Resource 1); supplementary tables and the Earth Engine and Python processing "
+  "scripts are provided in Online Resource 2."),
  ("Use of AI tools", "An AI assistant (Claude, Anthropic) was used to help draft and edit the "
   "text, write plotting code and check reference metadata. The authors designed the study, carried out the data "
   "processing and mapping, verified all numbers, citations and interpretations, and take full responsibility for the "
