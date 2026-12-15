@@ -738,17 +738,17 @@ for head, txt in [
   "Tribal University, Amarkantak, for computing facilities, and the producers of the global LCZ map, the Esri land "
   "cover map, the Sentinel-5P, ACAG and MAIAC products and the MPPCB monitoring reports for making their data "
   "available."),
- ("Author contributions", "<<confirm>> M.M.: conceptualisation, data curation, formal analysis, methodology, "
+ ("Author contributions", "M.M.: conceptualisation, data curation, formal analysis, methodology, "
   "visualisation, writing – original draft. J.P.: supervision, writing – review and editing. B.D.: validation of "
   "data processing, writing – review and editing. All authors read and approved the final manuscript."),
- ("Funding", "<<confirm>> No funding was received for this study."),
+ ("Funding", "No funding was received for this study."),
  ("Data availability", "The global LCZ map is available from Zenodo (https://doi.org/10.5281/zenodo.6364594) and in "
   "Google Earth Engine; the Esri land cover, Sentinel-5P, ACAG PM_{2.5} and MAIAC AOD data are openly available "
   "through the sources in Table 1; the MPPCB monitoring reports are published by the Madhya Pradesh Pollution "
   "Control Board. The derived per-LCZ statistics, layer statistics and station monthly means are provided as "
   "Supplementary Information (Online Resource 1). The processing scripts are available from the corresponding author "
   "on reasonable request."),
- ("Use of AI tools", "<<confirm and edit>> An AI assistant (Claude, Anthropic) was used to help draft and edit the "
+ ("Use of AI tools", "An AI assistant (Claude, Anthropic) was used to help draft and edit the "
   "text, write plotting code and check reference metadata. The authors designed the study, carried out the data "
   "processing and mapping, verified all numbers, citations and interpretations, and take full responsibility for the "
   "content."),
@@ -767,7 +767,7 @@ for i, k in enumerate(ORDER, 1):
     p.paragraph_format.left_indent = Cm(0.8); p.paragraph_format.first_line_indent = Cm(-0.8)
     p.paragraph_format.space_after = Pt(1)
     runs(p, f"{i}.\t" + REF[k], size=10)
-doc.core_properties.title = "LCZ and air quality in Bhopal (Discover Geoscience draft)"
+doc.core_properties.title = "Local Climate Zone-stratified satellite air quality, Bhopal"
 doc.core_properties.author = ""; doc.core_properties.last_modified_by = ""; doc.core_properties.comments = ""
 doc.save(OUT)
 print("saved", OUT, "| refs cited:", len(ORDER), "| unused:", unused, "| equations:", EQN[0])
