@@ -34,6 +34,7 @@ REF = {
  "demuzere2022data": "Demuzere M, Kittner J, Martilli A, Mills G, Moede C, Stewart ID, van Vliet J, Bechtel B. Global map of Local Climate Zones [dataset]. Zenodo; 2022. https://doi.org/10.5281/zenodo.6364594",
  "chen2022": "Chen Y, Hu Y. The urban morphology classification under local climate zone scheme based on the improved method – a case study of Changsha, China. Urban Clim. 2022;45:101271. https://doi.org/10.1016/j.uclim.2022.101271",
  "thomas2014": "Thomas G, Sherin AP, Ansar S, Zachariah EJ. Analysis of urban heat island in Kochi, India, using a modified local climate zone classification. Procedia Environ Sci. 2014;21:3–13. https://doi.org/10.1016/j.proenv.2014.09.002",
+ "das2027": "Das B, Prasad J. Lower atmospheric chemical transformation processes from urban–industrial emission to sulfurous and photochemical fog–smog in the Haldia petrochemical region, Eastern India. Eng Proc. 2027;175(1):3. https://doi.org/10.3390/engproc2027175003",
  "kotharkar2018": "Kotharkar R, Bagade A. Local climate zone classification for Indian cities: a case study of Nagpur. Urban Clim. 2018;24:369–92. https://doi.org/10.1016/j.uclim.2017.03.003",
  "kotharkar2019a": "Kotharkar R, Bagade A, Agrawal A. Investigating local climate zones for outdoor thermal comfort assessment in an Indian city. Geogr Pannonica. 2019;23(4):318–28. https://doi.org/10.5937/gp23-24251",
  "kotharkar2019b": "Kotharkar R, Bagade A, Ramesh A. Assessing urban drivers of canopy layer urban heat island: a numerical modeling approach. Landsc Urban Plan. 2019;190:103586. https://doi.org/10.1016/j.landurbplan.2019.05.017",
@@ -676,20 +677,17 @@ P("The clearest result is the NO_{2} contrast between built and natural LCZs. NO
   "construction. Because a TROPOMI pixel of several kilometres covers many LCZ patches, the LCZ means describe where "
   "each class lies within the city-scale NO_{2} dome as much as the emissions of the class itself; the η² of 0.40 "
   "should be read as the degree to which urban form and the urban plume coincide.")
-P("The reversed SO_{2} pattern illustrates this point. Its north–south gradient across the study area and the low "
-  "signal-to-noise ratio of TROPOMI SO_{2} over a city where the LCZ map shows no heavy-industry zone mean that the LCZ ranking "
-  "reflects geography rather than urban form, and it should not be read as evidence that natural zones are more "
-  "polluted by SO_{2}. Studies that found SO_{2} hotspots in India associated them with industrial clusters "
-  "[[mathew2024]], whereas the global LCZ map assigns no part of the "
-  "study area to heavy industry (LCZ 10), although a 100 m product cannot exclude smaller "
-  "industrial sources such as the Govindpura industrial area, where one of the MPPCB stations is located. CO and AOD behave as regional "
+P("The reversed SO_{2} pattern illustrates this point. Its north–south gradient and the low signal-to-noise ratio "
+  "of TROPOMI SO_{2} over a city without a heavy-industry zone mean that the LCZ ranking reflects geography rather than urban form or greater SO_{2} pollution in natural zones. Studies that found SO_{2} hotspots in India associated them with industrial clusters "
+  "[[mathew2024]], and in the Haldia petrochemical region urban–industrial emissions are transformed into sulfurous "
+  "and photochemical fog–smog [[das2027]], whereas Bhopal has no LCZ 10 (heavy industry) "
+  "cells, although a 100 m product cannot exclude smaller sources such as the Govindpura industrial area, the site "
+  "of one MPPCB station. CO and AOD behave as regional "
   "quantities: their small LCZ contrasts are consistent with the long lifetime of CO and the regional character of "
   "aerosol columns.")
 P("PM_{2.5} combines a modest LCZ structure (η² = 0.21) with a uniformly high level. The slightly lower values over "
   "water, trees and scrub are what one would expect from fewer local sources and some deposition, but they amount to "
-  "about 1–2 µg m⁻³ against a city mean of 42.6 µg m⁻³. The ground data show the strong seasonal cycle behind the "
-  "annual mean, with winter PM_{10} above its 24 h standard at five of six "
-  "stations and PM_{2.5} above its standard at three, and monsoon values below both. Both observations point to a regional and seasonal problem that local urban form modifies only at the "
+  "about 1–2 µg m⁻³ against a city mean of 42.6 µg m⁻³. The ground data show a strong seasonal cycle behind the annual mean, with winter exceedances and monsoon values below the standards (Section 4.5). Both observations point to a regional and seasonal problem that local urban form modifies only at the "
   "margin.")
 
 H2("5.2 Implications for intra-urban air-quality planning")
@@ -705,7 +703,7 @@ P("For city-scale reporting such as SDG indicator 11.6.2, Bhopal’s satellite-d
   "Bhopal [[mistry2025a]]. The cleaner values over water, trees and scrub support the protection of Bhopal’s lakes "
   "and green spaces, and the dominance of open low-rise development (32.4% of the area) suggests "
   "that the way peri-urban growth densifies will influence future NO_{2} exposure.")
-P("The open-data Earth Engine workflow can be repeated for any city covered by the global LCZ map [[demuzere2022]]; adding LCZ classes to Earth "
+P("The open-data workflow can be repeated for any city covered by the global LCZ map [[demuzere2022]]; adding LCZ classes to Earth "
   "Engine analyses of Sentinel-5P data such as that for Kolkata [[bhaduri2025]] would allow intra-urban comparisons "
   "across Indian cities.")
 
@@ -714,8 +712,7 @@ P("Several limitations qualify the results. The LCZ map inherits the uncertainty
   "no accuracy assessment with local reference data was possible; at 100 m, small or fragmented zones may be absorbed "
   "into neighbouring classes. The satellite layers have native resolutions "
   "of about 1 km or coarser, and bilinear resampling to 100 m smooths rather than sharpens their patterns, so class "
-  "means for small classes (LCZ 2, 5, B and C) depend on a few source pixels; the limits of the column measurements "
-  "were set out in Section 3.2. The TROPOMI annual field covers July 2018 to June 2019 and was combined with "
+  "means for small classes (LCZ 2, 5, B and C) depend on a few source pixels (see also Section 3.2). The TROPOMI annual field covers July 2018 to June 2019 and was combined with "
   "calendar-year PM_{2.5} and AOD. The ground data cover two months at six stations without coordinates, so they "
   "provide context rather than an independent check. Finally, the analysis is cross-sectional and descriptive: it "
   "shows where pollution and urban form coincide, not the causal effect of urban form on pollution. "
