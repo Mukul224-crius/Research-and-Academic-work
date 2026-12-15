@@ -1,7 +1,7 @@
 """Poster-style graphical workflow for the Discover Geoscience manuscript.
 All thumbnails are the authors' own QGIS map panels (figures/map_panels) and all mini charts are drawn from
 the project's data tables. Output: figures/journal/Fig_workflow_graphic.png (600 dpi).
-Layout (snake): A Data -> B Harmonise (GEE)  /  C Overlay (QGIS) <- ... -> D Analyse (Python) -> E Outputs / SDG 11
+Layout (snake): A Data -> B Harmonise (GEE)  /  C Overlay (QGIS) <- ... -> D Analyse (Python) -> E Outputs
 """
 import pathlib, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
@@ -159,9 +159,9 @@ b2.text(0.5, 34.0, f"+{no2.pct_built_vs_natural:.1f}%", ha="center", fontsize=6.
 for s_ in ("top", "right"): b2.spines[s_].set_visible(False)
 b2.set_title("NO₂ (µmol m⁻²)", fontsize=6.2, pad=2, color=C["D"])
 
-# ================================================================= E  OUTPUTS / SDG 11 (bottom right)
+# ================================================================= E  OUTPUTS (bottom right)
 ex, ey, ew, eh = 5.06, 1.62, 2.08, 2.26
-panel(ex, ey, ew, eh, "E", "5", "Outputs \u2192 SDG 11")
+panel(ex, ey, ew, eh, "E", "5", "Outputs")
 img(MP / "avg_NO2.png", ex + 0.06, 2.6, 1.0, 0.9);  lbl(ex + 0.56, 2.58, "LCZ-mean NO\u2082", fontsize=6.0)
 img(MP / "avg_PM25.png", ex + 1.06, 2.6, 1.0, 0.9); lbl(ex + 1.56, 2.58, "LCZ-mean PM\u2082.\u2085", fontsize=6.0)
 st = pd.read_csv(ROOT / "data/MPPCB_station_month_means_2018.csv").pivot(index="station", columns="month", values="PM10_mean")
@@ -177,27 +177,14 @@ g.set_title("ground PM\u2081\u2080 (\u00b5g m\u207b\u00b3), 24 h NAAQS 100", fon
 bg.text(ex + 0.1, 2.1, "Feb", fontsize=5.8, ha="left", va="center", color="#c42b2c", fontweight="bold")
 bg.text(ex + 0.1, 1.92, "Sep", fontsize=5.8, ha="left", va="center", color="#2b83ba", fontweight="bold")
 
-# ================================================================= bottom band: SDG reading
-bg.add_patch(FancyBboxPatch((0.06, 0.08), 7.08, 1.38, boxstyle="round,pad=0,rounding_size=0.08", fc="#f6f6f6", ec=INK2, lw=0.8))
-bg.text(0.2, 1.3, "Planning reading for SDG 11", fontsize=8.0, fontweight="bold", va="top", color=INK)
-cards = [("11.6", "Urban air quality", "PM₂.₅ ≈ 42.6 µg m⁻³ in every LCZ:\nairshed- and season-wide action", "#c42b2c"),
-         ("11.3", "Urban form", "NO₂ peaks in LCZ 3, 5, 8:\nLCZ-targeted traffic measures", "#b35f00"),
-         ("11.7", "Green & blue space", "lower NO₂, PM₂.₅ over water,\ntrees and scrub: protect them", "#1e7d45")]
-for i, (code, t, d, col) in enumerate(cards):
-    x = 0.2 + i * 2.32
-    bg.add_patch(FancyBboxPatch((x, 0.2), 0.52, 0.85, boxstyle="round,pad=0,rounding_size=0.06", fc=col, ec="none"))
-    bg.text(x + 0.26, 0.74, "SDG", color="white", fontsize=6.0, ha="center", va="center", fontweight="bold")
-    bg.text(x + 0.26, 0.48, code, color="white", fontsize=9.0, ha="center", va="center", fontweight="bold")
-    bg.text(x + 0.62, 0.98, t, fontsize=6.9, fontweight="bold", color=col, va="top")
-    bg.text(x + 0.62, 0.74, d, fontsize=6.0, color=INK, va="top", linespacing=1.3)
-
 # ================================================================= flow arrows (snake)
 arrow((4.44, 5.25), (4.56, 5.25), col=INK2, lw=1.8, ms=11)
 bg.plot([5.85, 5.85, 1.16], [TOP, 4.02, 4.02], color=INK2, lw=1.6, solid_capstyle="butt")
 arrow((1.16, 4.02), (1.16, 3.88), col=INK2, lw=1.6, ms=10)
 arrow((2.26, 2.75), (2.38, 2.75), col=INK2, lw=1.8, ms=11)
 arrow((4.94, 2.75), (5.06, 2.75), col=INK2, lw=1.8, ms=11)
-arrow((6.1, 1.62), (6.1, 1.46), col=INK2, lw=1.6, ms=10)
 
 fig.savefig(OUT / "Fig_workflow_graphic.png", dpi=600, facecolor="white")
+im = Image.open(OUT / "Fig_workflow_graphic.png")          # drop the empty strip below the panels
+im.crop((0, 0, im.width, im.height - int(1.56 * 600))).save(OUT / "Fig_workflow_graphic.png", dpi=(600, 600))
 print("saved", OUT / "Fig_workflow_graphic.png")

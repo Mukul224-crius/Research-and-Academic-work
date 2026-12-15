@@ -21,7 +21,7 @@ from docx.oxml import OxmlElement, parse_xml
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 import os
 OUT = pathlib.Path(os.environ.get("MS_OUT", ROOT / "manuscript/Bhopal_LCZ_AirQuality_DiscoverGeoscience_DRAFT.docx"))
-MAPS = pathlib.Path("/tmp/claude-0/s/167924635291/scratchpad/newzip")   # user's QGIS layouts (300 dpi)
+MAPS = ROOT / "figures/qgis_layouts"   # user's QGIS layouts (300 dpi)
 JF = ROOT / "figures/journal"
 
 # ------------------------------------------------------------------ references (verified metadata)
@@ -285,8 +285,8 @@ f = lambda x, n=2: f"{x:,.{n}f}"
 
 # ======================================================================= TITLE PAGE
 P("Original Research", align=WD_ALIGN_PARAGRAPH.LEFT, size=11, italic=True, after=4)
-P("Urban form and satellite-derived air quality in a tier-2 Indian city: Local Climate Zones, "
-  "land cover and pollutant patterns in Bhopal for SDG 11", align=WD_ALIGN_PARAGRAPH.LEFT, size=16, bold=True, after=10)
+P("Does urban form leave a fingerprint in satellite air-quality fields? Local Climate Zone-stratified "
+  "variance partitioning of TROPOMI trace gases, PM_{2.5} and AOD over Bhopal, India", align=WD_ALIGN_PARAGRAPH.LEFT, size=16, bold=True, after=10)
 P("Mukul Maravi^{1*}, Janki Prasad^{1}, Bikash Das^{1}", align=WD_ALIGN_PARAGRAPH.LEFT, after=4)
 P("^{1} Department of Geography, Faculty of Earth Science, Indira Gandhi National Tribal University, Amarkantak, "
   "Madhya Pradesh, India", align=WD_ALIGN_PARAGRAPH.LEFT, size=10.5, after=2)
@@ -297,8 +297,7 @@ P("Submitted to the Discover Geoscience Collection “Remote Sensing of Urban Ec
   "Sustainable Cities and Communities”", align=WD_ALIGN_PARAGRAPH.LEFT, size=10.5, italic=True, after=10)
 
 H1("Abstract")
-P("Indicator 11.6.2 of the Sustainable Development Goals tracks fine particulate matter at the scale of whole cities, "
-  "but planning acts within cities, where pollution differs between neighbourhood types. This study "
+P("Satellite air-quality products are usually summarised as one value per city, but planning acts within cities, where pollution differs between neighbourhood types. This study "
   "asks how far the Local Climate Zone (LCZ) classification, a standard description of urban form, structures "
   "satellite-derived air quality in Bhopal, a tier-2 city in central India. LCZ classes from the global 100 m LCZ map "
   "were combined with a 10 m Esri land-cover map, Sentinel-5P TROPOMI columns of NO_{2}, CO, SO_{2} and O_{3} "
@@ -312,15 +311,14 @@ P("Indicator 11.6.2 of the Sustainable Development Goals tracks fine particulate
   "guideline. Monthly means at six ground stations exceeded the 24 h PM_{10} standard at five sites in February and "
   "at none in September. LCZ maps can therefore help target traffic- and combustion-related NO_{2} measures "
   "within a city, whereas PM_{2.5} calls for airshed-wide action.", size=11)
-P("*Keywords*: Local Climate Zones; Sentinel-5P TROPOMI; NO_{2}; PM_{2.5}; urban form; SDG 11; Google Earth Engine; Bhopal",
+P("*Keywords*: Local Climate Zones; Sentinel-5P TROPOMI; NO_{2}; PM_{2.5}; urban form; variance partitioning; Google Earth Engine; Bhopal",
   align=WD_ALIGN_PARAGRAPH.LEFT, size=11, before=4)
 
 # ======================================================================= 1 INTRODUCTION
 H1("1 Introduction")
-P("Air pollution is among the most direct links between urban form and human health, and it is written into the "
-  "urban goal of the 2030 Agenda: SDG target 11.6 asks cities to reduce their adverse environmental impact, with "
-  "particular attention to air quality, and indicator 11.6.2 reports the annual mean concentration of fine particulate "
-  "matter in cities [[who2021]]. Earth observation has become the practical way to compute this indicator where ground "
+P("Air pollution is among the most direct links between urban form and human health, and city-scale air quality is "
+  "now routinely reported as the annual mean concentration of fine particulate matter, for example under SDG "
+  "indicator 11.6.2 [[who2021]]. Earth observation has become the practical way to compute this indicator where ground "
   "networks are sparse, either from satellite-constrained concentration fields or from city-scale models that ingest "
   "satellite data [[shelestov2021,bailey2023]]. A single city-wide value, however, hides how pollution is distributed "
   "among neighbourhoods. Planning instruments such as zoning, density rules, street greening and traffic management "
@@ -356,7 +354,7 @@ P("This study links the two strands for Bhopal. Its objectives are (i) to quanti
   "from the global LCZ map and check it against an independent 10 m land-cover map; (ii) to describe the 2018 "
   "spatial pattern of six satellite-derived air-quality variables; (iii) to measure how strongly LCZ class structures "
   "each variable and how built and natural zones differ; and (iv) to place the satellite results beside the city’s "
-  "ground monitoring and interpret them for SDG 11. The analysis is descriptive and uses only open data, so it can be "
+  "ground monitoring and draw out their implications for intra-urban air-quality planning. The analysis is descriptive and uses only open data, so it can be "
   "repeated for other Indian cities covered by the global LCZ map.")
 
 # ======================================================================= 2 STUDY AREA
@@ -398,7 +396,7 @@ figure(JF / "Fig_workflow_graphic.png", "Fig. 2 Graphical workflow of the study:
        "study-area layers derived from them; (2) monthly compositing (filled boxes are the months used) and bilinear "
        "resampling of the ~1 km satellite fields to the 100 m grid in Google Earth Engine; (3) overlay of the pollutant "
        "layers on the LCZ map and zonal statistics in QGIS; (4) composition and explanatory-power statistics in Python; "
-       "(5) LCZ-mean maps and ground context, read against SDG targets 11.6, 11.3 and 11.7. Mini charts use the values "
+       "(5) LCZ-mean maps and seasonal ground context. Mini charts use the values "
        "reported in Sections 4.1–4.5", width_cm=16.0)
 
 H2("3.1 Local Climate Zones and land cover")
@@ -420,9 +418,9 @@ P("where *n*_{i} is the pixel count of class *i*, Δ*x* = Δ*y* = 95.1595 m and 
 equation(EQ_H); equation(EQ_D)
 P("The 10 m Esri land use/land cover map (LULC), produced from Sentinel-2 imagery with a deep-learning model "
   "[[karra2021]], served as an independent cross-check. Its legend codes water (1), trees (2), flooded vegetation (4), "
-  "crops (5), built area (7), bare ground (8) and rangeland (11) in Bhopal. The class statistics reported here come "
-  "from the 2017 annual layer, whereas Fig. 3 maps the 2018 layer <<replace Table 4 with the 2018 unique-values "
-  "report so that all layers refer to 2018>>. Both maps were aggregated to four groups, built (LCZ 1–10; LULC 7), "
+  "crops (5), built area (7), bare ground (8) and rangeland (11) in Bhopal. The class statistics and the compositional comparison use "
+  "the 2017 annual layer, the epoch analysed in the authors’ earlier LCZ composition study, whereas Fig. 3 maps "
+  "the 2018 layer for visual comparison; the one-year offset is discussed in Section 5.3. Both maps were aggregated to four groups, built (LCZ 1–10; LULC 7), "
   "vegetated (LCZ 11–14; LULC 2, 4, 5, 11), bare (LCZ 15–16; LULC 8) and water (LCZ 17; LULC 1), and their group "
   "shares *a*_{g} and *b*_{g} were compared with the proportional overlap *O* and the Jensen–Shannon divergence "
   "[[lin1991]] in bits:")
@@ -539,10 +537,9 @@ table("Table 4 Land-cover classes of the 10 m Esri LULC map (2017) and harmonise
            "Δ = LCZ share − LULC share in percentage points; JSD = 0.027 bits.",
       widths=[3.8, 2.0, 1.8, 2.1, 1.8, 1.8, 2.3], size=9.5, bold_last=True)
 
-figure(MAPS / "LCZ new .png", "Fig. 3 Land use/land cover from the 10 m Esri Sentinel-2 map (2018 annual composite; left) "
+figure(JF / "Fig3_LULC_LCZ.png", "Fig. 3 Land use/land cover from the 10 m Esri Sentinel-2 map (2018 annual composite; left) "
        "and Local Climate Zones from the global LCZ map (LCZ_Filter band, nominal 2018; right) for the Bhopal study "
-       "area, WGS 84 / UTM zone 43N <<fix the legend: the LULC legend heading reads “LULC Bhopal 2017” and the LCZ "
-       "swatches are offset by one row; move the data note out of the layout into this caption>>", width_cm=16.0)
+       "area, WGS 84 / UTM zone 43N", width_cm=16.0)
 H2("4.2 Spatial pattern of air-quality variables")
 L = lay.set_index("Layer")
 def lr(k, name, n=2):
@@ -563,11 +560,10 @@ P("The six layers show different spatial structures (Fig. 4; Table 5). Troposphe
   "values over the Upper Lake. AOD is highest in the south-east and the north, and its mean of 0.47 indicates a "
   "substantial aerosol load. The O_{3} total column varies by only 0.47 DU across the whole area (0.18% of its mean), "
   "which is far below the uncertainty of the product, so its map shows mainly retrieval and gridding structure.")
-figure(MAPS / "Air quality parameters (2).png", "Fig. 4 Satellite-derived air-quality layers for Bhopal, 2018, on the "
+figure(JF / "Fig4_AQ_layers.png", "Fig. 4 Satellite-derived air-quality layers for Bhopal, 2018, on the "
        "100 m grid: SO_{2}, O_{3}, NO_{2} and CO columns from Sentinel-5P TROPOMI L3 (synthetic annual, July 2018–June "
        "2019; SO_{2} from nine months), surface PM_{2.5} from WashU ACAG and AOD at 550 nm from MODIS MAIAC (water "
-       "masked). Colours are stretched between the 2nd and 98th percentiles of each layer "
-       "<<remove the in-map title and data box from the layout; this caption carries the information>>", width_cm=15.0)
+       "masked). Colours are stretched between the 2nd and 98th percentiles of each layer", width_cm=15.0)
 
 H2("4.3 How strongly does LCZ class structure each variable?")
 P("LCZ class explains a substantial share of the spatial variance of NO_{2} and a small share for the other variables "
@@ -629,12 +625,12 @@ P("AOD and O_{3} carry little LCZ signal. The lowest AOD class means occur in op
   "but the difference between built and natural zones is −0.1% (Fig. 8a). The O_{3} class means differ by 0.15 DU in "
   "total (Fig. 8b); the map classes are therefore numerically distinct but carry no physical meaning, as noted in "
   "Section 4.2.")
-figure(MAPS / "output result 1.png", "Fig. 6 Mean (a) SO_{2} and (b) NO_{2} column density (µmol m⁻²) of each LCZ class, "
+figure(JF / "Fig6_LCZmean_SO2_NO2.png", "Fig. 6 Mean (a) SO_{2} and (b) NO_{2} column density (µmol m⁻²) of each LCZ class, "
        "mapped onto the LCZ map; Sentinel-5P TROPOMI L3 synthetic 2018 annual means on the 100 m grid, five classes by "
-       "Jenks natural breaks <<move the in-layout data note into this caption before submission>>", width_cm=13.0)
-figure(MAPS / "Output result 2.png", "Fig. 7 Mean (c) CO column density (mmol m⁻²; Sentinel-5P TROPOMI L3) and (d) surface "
+       "Jenks natural breaks", width_cm=13.0)
+figure(JF / "Fig7_LCZmean_CO_PM25.png", "Fig. 7 Mean (c) CO column density (mmol m⁻²; Sentinel-5P TROPOMI L3) and (d) surface "
        "PM_{2.5} (µg m⁻³; WashU ACAG, 2018) of each LCZ class, processed and classified as in Fig. 6", width_cm=13.0)
-figure(MAPS / "Output result 3.png", "Fig. 8 Mean (e) O_{3} total column (DU; Sentinel-5P TROPOMI L3) and (f) AOD at "
+figure(JF / "Fig8_LCZmean_O3_AOD.png", "Fig. 8 Mean (e) O_{3} total column (DU; Sentinel-5P TROPOMI L3) and (f) AOD at "
        "550 nm (MODIS MAIAC, 2018, water masked) of each LCZ class, processed and classified as in Fig. 6; the O_{3} "
        "classes span 0.15 DU", width_cm=13.0)
 P("Standardising the class departures by the city-wide SD of each variable shows the multivariate profile of each "
@@ -679,10 +675,11 @@ P("The clearest result is the NO_{2} contrast between built and natural LCZs. NO
   "each class lies within the city-scale NO_{2} dome as much as the emissions of the class itself; the η² of 0.40 "
   "should be read as the degree to which urban form and the urban plume coincide.")
 P("The reversed SO_{2} pattern illustrates this point. Its north–south gradient across the study area and the low "
-  "signal-to-noise ratio of TROPOMI SO_{2} over a city without major point sources mean that the LCZ ranking "
+  "signal-to-noise ratio of TROPOMI SO_{2} over a city where the LCZ map shows no heavy-industry zone mean that the LCZ ranking "
   "reflects geography rather than urban form, and it should not be read as evidence that natural zones are more "
   "polluted by SO_{2}. Studies that found SO_{2} hotspots in India associated them with industrial clusters "
-  "[[mathew2024]], and no such cluster lies inside the study area <<confirm>>. CO and AOD behave as regional "
+  "[[mathew2024]], whereas the global LCZ map assigns no part of the "
+  "study area to heavy industry (LCZ 10), although a 100 m product cannot exclude smaller industrial sources. CO and AOD behave as regional "
   "quantities: their small LCZ contrasts are consistent with the long lifetime of CO and the regional character of "
   "aerosol columns.")
 P("PM_{2.5} combines a modest LCZ structure (η² = 0.21) with a uniformly high level. The slightly lower values over "
@@ -692,8 +689,8 @@ P("PM_{2.5} combines a modest LCZ structure (η² = 0.21) with a uniformly high 
   "below them. Both observations point to a regional and seasonal problem that local urban form modifies only at the "
   "margin.")
 
-H2("5.2 Implications for SDG 11")
-P("For SDG indicator 11.6.2, Bhopal’s satellite-derived annual PM_{2.5} of about 42.6 µg m⁻³ places the whole city "
+H2("5.2 Implications for intra-urban air-quality planning")
+P("For city-scale reporting such as SDG indicator 11.6.2, Bhopal’s satellite-derived annual PM_{2.5} of about 42.6 µg m⁻³ places the whole city "
   "above both the national annual standard and the WHO guideline [[cpcb2009,who2021]], and the LCZ analysis shows "
   "that no neighbourhood type is exempt. City-wide indicator values computed from Earth observation "
   "[[shelestov2021,bailey2023]] are therefore representative for Bhopal, but meeting them will require airshed- and "
@@ -703,19 +700,19 @@ P("For SDG indicator 11.6.2, Bhopal’s satellite-derived annual PM_{2.5} of abo
   "for traffic management, cleaner freight and commercial vehicles and roadside greening, and they can be "
   "prioritised alongside heat-mitigation measures, because LCZ 3 was also reported as the hottest LCZ class in "
   "Bhopal [[mistry2025a]]. The cleaner values over water, trees and scrub support the protection of Bhopal’s lakes "
-  "and green spaces under target 11.7, and the dominance of open low-rise development (32.4% of the area) suggests "
-  "that the way peri-urban growth densifies (target 11.3) will influence future NO_{2} exposure.")
-P("The workflow also shows how the global LCZ map can serve SDG 11 monitoring in cities without a local LCZ "
-  "classification. It uses only open datasets processed in Google Earth Engine, it can be repeated for any city "
-  "covered by the global map [[demuzere2022]], and the results are comparable between cities because the legend and "
-  "method are the same. Similar Earth Engine–based analyses of Sentinel-5P data have been published for Kolkata "
-  "[[bhaduri2025]]; adding LCZ classes to such workflows would allow intra-urban comparisons across Indian cities.")
+  "and green spaces, and the dominance of open low-rise development (32.4% of the area) suggests "
+  "that the way peri-urban growth densifies will influence future NO_{2} exposure.")
+P("Because the workflow uses only open data processed in Google Earth Engine, it can be repeated, with the same "
+  "legend and method, for any city covered by the global LCZ map [[demuzere2022]]; adding LCZ classes to Earth "
+  "Engine analyses of Sentinel-5P data such as that for Kolkata [[bhaduri2025]] would allow intra-urban comparisons "
+  "across Indian cities.")
 
 H2("5.3 Limitations")
 P("Several limitations qualify the results. The LCZ map inherits the uncertainty of the global classification, and "
   "no accuracy assessment with local reference data was possible; at 100 m, small or fragmented zones may be absorbed "
-  "into neighbouring classes. The land-cover statistics refer to 2017 while the LCZ and air-quality layers refer to "
-  "2018 <<delete this sentence once the 2018 statistics are inserted>>. The satellite layers have native resolutions "
+  "into neighbouring classes. The land-cover statistics refer to 2017 while the LCZ and air-quality "
+  "layers refer to 2018; the compositional check "
+  "therefore spans a one-year offset, and land-cover change between the two years was not quantified. The satellite layers have native resolutions "
   "of about 1 km or coarser, and bilinear resampling to 100 m smooths rather than sharpens their patterns, so class "
   "means for small classes (LCZ 2, 5, B and C) depend on a few source pixels; the limits of the column measurements "
   "were set out in Section 3.2. The TROPOMI annual field covers July 2018 to June 2019 and was combined with "
@@ -732,7 +729,7 @@ P("This study combined the global LCZ map, a 10 m land-cover map and six satelli
   "which is 7.7% higher over built than over natural zones and highest in compact low-rise, large low-rise and open "
   "mid-rise zones. PM_{2.5} varies little between zones but exceeds the national standard and the WHO guideline "
   "everywhere, and ground stations show that the problem peaks in winter. SO_{2}, CO, AOD and O_{3} carry little or "
-  "no interpretable LCZ signal at the resolution of the available data. For SDG 11, the results suggest a two-level "
+  "no interpretable LCZ signal at the resolution of the available data. For planning, the results suggest a two-level "
   "strategy for Bhopal: airshed-wide and seasonal action on particulate matter, and LCZ-targeted measures for "
   "NO_{2} in the zones where urban form and the urban plume coincide. Future work should add multi-year TROPOMI "
   "records, georeferenced continuous monitoring and locally validated LCZ maps to test these patterns.")
@@ -771,7 +768,7 @@ unused = [k for k in REF if k not in ORDER]
 for i, k in enumerate(ORDER, 1):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.LEFT
     p.paragraph_format.left_indent = Cm(0.8); p.paragraph_format.first_line_indent = Cm(-0.8)
-    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.space_after = Pt(1)
     runs(p, f"{i}.\t" + REF[k], size=10)
 doc.core_properties.title = "LCZ and air quality in Bhopal (Discover Geoscience draft)"
 doc.core_properties.author = ""; doc.core_properties.last_modified_by = ""; doc.core_properties.comments = ""
