@@ -50,7 +50,7 @@ REF = {
  "vandonkelaar2021": "van Donkelaar A, Hammer MS, Bindle L, Brauer M, Brook JR, Garay MJ, Hsu NC, Kalashnikova OV, Kahn RA, Lee C, Levy RC, Lyapustin A, Sayer AM, Martin RV. Monthly global estimates of fine particulate matter and their uncertainty. Environ Sci Technol. 2021;55(22):15287–300. https://doi.org/10.1021/acs.est.1c05309",
  "lyapustin2018": "Lyapustin A, Wang Y, Korkin S, Huang D. MODIS Collection 6 MAIAC algorithm. Atmos Meas Tech. 2018;11(10):5741–65. https://doi.org/10.5194/amt-11-5741-2018",
  "gorelick2017": "Gorelick N, Hancher M, Dixon M, Ilyushchenko S, Thau D, Moore R. Google Earth Engine: planetary-scale geospatial analysis for everyone. Remote Sens Environ. 2017;202:18–27. https://doi.org/10.1016/j.rse.2017.06.031",
- "mathew2024": "Mathew A, Shekar PR, Nair AT, Mallick J, Rathod C, Bindajam AA, Alharbi MM, Abdo HG. Unveiling urban air quality dynamics during COVID-19: a Sentinel-5P TROPOMI hotspot analysis. Sci Rep. 2024;14:21624. https://doi.org/10.1038/s41598-024-72276-4",
+ "mathew2024": "Mathew A, Shekar PR, Nair AT, Mallick J, Rathod C, et al. Unveiling urban air quality dynamics during COVID-19: a Sentinel-5P TROPOMI hotspot analysis. Sci Rep. 2024;14:21624. https://doi.org/10.1038/s41598-024-72276-4",
  "siddiqui2022": "Siddiqui A, Chauhan P, Halder S, Kumar P. Effect of COVID-19-induced lockdown on NO_{2} pollution using TROPOMI and ground-based CPCB observations in Delhi NCR, India. Environ Monit Assess. 2022;194:714. https://doi.org/10.1007/s10661-022-10362-8",
  "biswal2021": "Biswal A, Singh V, Singh S, Kesarkar AP, Ravindra K, Sokhi RS, et al. COVID-19 lockdown-induced changes in NO_{2} levels across India observed by multi-satellite and surface observations. Atmos Chem Phys. 2021;21(6):5235–51. https://doi.org/10.5194/acp-21-5235-2021",
  "bhaduri2025": "Bhaduri KB, Samanta P, Mukherjee K, Dash P. Assessing the impact of urban growth on air pollution: analysis of Sentinel-5 satellites images using Google Earth Engine. Discov Geosci. 2025. https://doi.org/10.1007/s44288-025-00155-0",
@@ -226,6 +226,7 @@ EQN = [0]
 def equation(*lines):
     """One numbered equation; several OMML lines are stacked in the left cell."""
     EQN[0] += 1
+    doc.paragraphs[-1].paragraph_format.keep_with_next = True      # keep the introducing sentence with its equation
     t = doc.add_table(rows=1, cols=2); t.alignment = WD_TABLE_ALIGNMENT.CENTER; t.autofit = False
     tblPr = t._tbl.tblPr
     tw = OxmlElement("w:tblW"); tw.set(qn("w:w"), str(int(16.0 / 2.54 * 1440))); tw.set(qn("w:type"), "dxa"); tblPr.append(tw)
@@ -238,6 +239,7 @@ def equation(*lines):
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p._p.append(parse_xml(f'<m:oMath xmlns:m="{M}">{omml}</m:oMath>'))
     q = t.rows[0].cells[1].paragraphs[0]; q.alignment = WD_ALIGN_PARAGRAPH.RIGHT; q.add_run(f"({EQN[0]})")
+    trPr = t.rows[0]._tr.get_or_add_trPr(); trPr.append(OxmlElement("w:cantSplit"))   # never split an equation across pages
     return EQN[0]
 
 eq = lambda: mr("=", False)
@@ -254,7 +256,7 @@ EQ_O = mr("O") + eq() + nsum(func("min", par(ag + mr(",", False) + bg)), mr("g")
 EQ_JSD = (mr("JSD") + eq() + frac(mr("1", False), mr("2", False)) + nsum(ag + sub(mr("log", False), mr("2", False)) + frac(ag, mg), mr("g"))
           + mr("+", False) + frac(mr("1", False), mr("2", False)) + nsum(bg + sub(mr("log", False), mr("2", False)) + frac(bg, mg), mr("g"))
 )
-EQ_JSD2 = mr("with", False) + mr("\u2003", False) + mg + eq() + frac(ag + mr("+", False) + bg, mr("2", False))
+EQ_JSD2 = mg + eq() + frac(ag + mr("+", False) + bg, mr("2", False))
 Mbar = bar(mr("M"))
 EQ_MEAN = Mbar + eq() + frac(nsum(ni + mi), nsum(ni)) + mr(",\u2003\u2003", False) + sub(mr("Δ"), i_) + eq() + mr("100", False) + mr("·", False) + frac(mi + mr("−", False) + Mbar, Mbar)
 SSB, SSW = sub(mr("SS"), mr("B", False)), sub(mr("SS"), mr("W", False))
@@ -305,7 +307,7 @@ P("Satellite air-quality products are usually summarised as one value per city, 
   "layers were harmonised in Google Earth Engine on a 100 m grid. Thirteen LCZ classes cover 411.5 km²; "
   "low plants (35.6%) and open low-rise (32.4%) dominate, and the LCZ and land-cover maps share 86.3% of their "
   "harmonised composition. LCZ class explained 39.5% of the pixel variance of tropospheric NO_{2}, 21.1% for SO_{2}, "
-  "20.9% for PM_{2.5} and 10% or less for CO, AOD and O_{3}. NO_{2} was 7.7% higher over built than over natural LCZs "
+  "20.9% for PM_{2.5} and 10.2% or less for CO, AOD and O_{3}. NO_{2} was 7.7% higher over built than over natural LCZs "
   "(standardised difference d = 1.02), highest in open mid-rise, compact low-rise and large low-rise zones. PM_{2.5} "
   "varied little between zones (41.0–42.9 µg m⁻³), but every zone exceeded the national annual standard and the WHO "
   "guideline. Monthly means at six ground stations exceeded the 24 h PM_{10} standard at five sites in February and "
@@ -408,13 +410,13 @@ P("LCZ classes were taken from the global LCZ map [[demuzere2022]], which assign
   "EPSG:32643 with nearest-neighbour resampling, which preserves class codes but changes the cell size to 95.1595 m; "
   "areas in Section 4.1 therefore use this reprojected cell size rather than the native resolution. Cells outside the "
   "boundary were set to 0. Background was checked by sampling cells with the Identify tool and by comparing the valid "
-  "area with that of the independently clipped 10 m land-cover layer (Section 3.2), which differ by 0.13 km² "
+  "area with that of the independently clipped 10 m land-cover layer (described below), which differ by 0.13 km² "
   "(0.03%); a cell-by-cell comparison of the boundary polygon with the raster mask was not performed.")
-P("Class area and share were computed from the pixel counts of the QGIS unique-values report:")
+P("Class area and share were computed from the pixel counts of the QGIS unique-values report (Eqs. 1–2):")
 equation(EQ_AREA); equation(EQ_SHARE)
 P("where *n*_{i} is the pixel count of class *i*, Δ*x* = Δ*y* = 95.1595 m and *S* = 13 is the number of classes present. "
   "The composition of the LCZ mosaic was described by Shannon entropy *H* [[shannon1948]] and evenness *J*, the "
-  "Gini–Simpson index *D* [[simpson1949]] and the effective numbers of classes *N*_{1} and *N*_{2}, with *p*_{i} = *P*_{i}/100:")
+  "Gini–Simpson index *D* [[simpson1949]] and the effective numbers of classes *N*_{1} and *N*_{2}, with *p*_{i} = *P*_{i}/100 (Eqs. 3–4):")
 equation(EQ_H); equation(EQ_D)
 P("The 10 m Esri land use/land cover map (LULC), produced from Sentinel-2 imagery with a deep-learning model "
   "[[karra2021]], served as an independent cross-check. Its legend codes water (1), trees (2), flooded vegetation (4), "
@@ -422,7 +424,7 @@ P("The 10 m Esri land use/land cover map (LULC), produced from Sentinel-2 imager
   "air-quality layers. Both maps were aggregated to four groups, built (LCZ 1–10; LULC 7), "
   "vegetated (LCZ 11–14; LULC 2, 4, 5, 11), bare (LCZ 15–16; LULC 8) and water (LCZ 17; LULC 1), and their group "
   "shares *a*_{g} and *b*_{g} were compared with the proportional overlap *O* and the Jensen–Shannon divergence "
-  "[[lin1991]] in bits:")
+  "[[lin1991]] in bits, where *m*_{g} is the mean of the two shares (Eqs. 5–6):")
 equation(EQ_O); equation(EQ_JSD, EQ_JSD2)
 P("The two maps differ in class semantics, scale and production method, so *O* and JSD measure the consistency of their "
   "composition. They are not accuracy measures, which would require a reference sample with a documented sampling "
@@ -441,9 +443,8 @@ P("TROPOMI on Sentinel-5P provides daily global columns of trace gases at a nadi
 P("All six fields were reprojected to EPSG:32643 and resampled bilinearly to a common 100 m grid aligned with the "
   "LCZ map, which gave 41,982 valid cells (≈419.8 km²; AOD 41,044 cells after water masking). Bilinear resampling "
   "interpolates between source cells; it does not add information at 100 m, and the effective resolution of each "
-  "field remains that of its source (Table 1). Layer statistics (minimum, maximum, mean and SD) were computed in QGIS "
-  "from the exported rasters, and per-LCZ cell counts, means and SDs were exported from Earth Engine. The two sets of "
-  "means agree to within 0.3%.")
+  "field remains that of its source (Table 1). Layer statistics were computed in QGIS and per-LCZ statistics in Earth Engine; the two "
+  "sets of means agree to within 0.3%.")
 P("Three properties of these data condition every result that follows and are stated once here. First, the TROPOMI "
   "variables are vertical columns, not near-surface concentrations; the tropospheric NO_{2} column is the closest to "
   "surface exposure, whereas the O_{3} total column is dominated by the stratosphere and the CO column by the "
@@ -455,13 +456,13 @@ P("Three properties of these data condition every result that follows and are st
 
 H2("3.3 Zonal statistics")
 P("For each variable, the city mean was computed as the cell-weighted mean of the class means *m*_{i}, and the "
-  "departure of each class from it as a percentage:")
+  "departure of each class from it as a percentage (Eq. 7):")
 equation(EQ_MEAN)
 P("The share of the cell-level variance that lies between LCZ classes was measured with the correlation ratio η², "
-  "where *s*_{i} is the within-class SD:")
+  "where *s*_{i} is the within-class SD (Eq. 8):")
 equation(EQ_ETA, EQ_ETA2)
 P("Built (LCZ 2, 3, 5, 6, 8, 9) and natural (LCZ A–G) classes were compared with a standardised difference "
-  "following Cohen [[cohen1988]], where *N* is the total number of cells:")
+  "following Cohen [[cohen1988]], where *N* is the total number of cells (Eq. 9):")
 equation(EQ_D2)
 P("Adjacent 100 m cells are strongly autocorrelated because they inherit values from the same coarse source cells, "
   "so the effective sample size is far smaller than 41,982. No significance tests were therefore applied; η² and "
@@ -652,7 +653,7 @@ P("The six MPPCB stations record a strong seasonal contrast (Fig. 10). In Februa
   "that brackets the satellite-derived annual PM_{2.5} of 42.6 µg m⁻³; this agreement in magnitude is not a validation, "
   "because the comparison involves two months, six uncollocated stations and different averaging periods. NO_{2} "
   "(5.4–18.6 µg m⁻³) and SO_{2} (2.0–8.6 µg m⁻³) monthly means were far below their standards. Repeated values of "
-  "4.5 µg m⁻³ for NO_{2} (32 of 175 daily records) and 2.0 µg m⁻³ for SO_{2} (67 of 175) suggest that low "
+  "4.5 µg m⁻³ for NO_{2} (32 of 160 valid daily records) and 2.0 µg m⁻³ for SO_{2} (67 of 160) suggest that low "
   "concentrations are reported at a fixed floor, so the lower ends of these ranges are uncertain.")
 figure(JF / "Fig_C_ground_Feb_Sep.png", "Fig. 10 Monthly mean (a) PM_{10} and (b) PM_{2.5} at the six MPPCB manual stations "
        "in February and September 2018, against the 24 h NAAQS (dashed); R = residential, C = commercial, "
@@ -678,14 +679,15 @@ P("The reversed SO_{2} pattern illustrates this point. Its north–south gradien
   "reflects geography rather than urban form, and it should not be read as evidence that natural zones are more "
   "polluted by SO_{2}. Studies that found SO_{2} hotspots in India associated them with industrial clusters "
   "[[mathew2024]], whereas the global LCZ map assigns no part of the "
-  "study area to heavy industry (LCZ 10), although a 100 m product cannot exclude smaller industrial sources. CO and AOD behave as regional "
+  "study area to heavy industry (LCZ 10), although a 100 m product cannot exclude smaller "
+  "industrial sources such as the Govindpura industrial area, where one of the MPPCB stations is located. CO and AOD behave as regional "
   "quantities: their small LCZ contrasts are consistent with the long lifetime of CO and the regional character of "
   "aerosol columns.")
 P("PM_{2.5} combines a modest LCZ structure (η² = 0.21) with a uniformly high level. The slightly lower values over "
   "water, trees and scrub are what one would expect from fewer local sources and some deposition, but they amount to "
   "about 1–2 µg m⁻³ against a city mean of 42.6 µg m⁻³. The ground data show the strong seasonal cycle behind the "
-  "annual mean, with winter PM_{10} and PM_{2.5} above the 24 h standards at most stations, and monsoon values well "
-  "below them. Both observations point to a regional and seasonal problem that local urban form modifies only at the "
+  "annual mean, with winter PM_{10} above its 24 h standard at five of six "
+  "stations and PM_{2.5} above its standard at three, and monsoon values below both. Both observations point to a regional and seasonal problem that local urban form modifies only at the "
   "margin.")
 
 H2("5.2 Implications for intra-urban air-quality planning")
