@@ -142,58 +142,57 @@ print(f"body words {body_words}, abstract {abs_words}, figs {n_fig}, tables {n_t
 
 
 # ================================================================== 1. COVER LETTER
+# Layout follows the author's own AGERS 2026 covering letter (heading, To-block, [Sub: ...], signature block).
 d = new_doc()
-P(d, "Mukul Maravi", align=WD_ALIGN_PARAGRAPH.LEFT, after=0)
-P(d, "Department of Geography, Faculty of Earth Science", align=WD_ALIGN_PARAGRAPH.LEFT, after=0)
-P(d, "Indira Gandhi National Tribal University, Amarkantak, Madhya Pradesh, India", align=WD_ALIGN_PARAGRAPH.LEFT, after=0)
-P(d, EMAIL, align=WD_ALIGN_PARAGRAPH.LEFT, after=12)
-P(d, DATE, align=WD_ALIGN_PARAGRAPH.LEFT, after=12)
-P(d, "The Editor-in-Chief and Guest Editors", align=WD_ALIGN_PARAGRAPH.LEFT, after=0)
-P(d, "*Discover Geoscience*, Springer Nature", align=WD_ALIGN_PARAGRAPH.LEFT, after=0)
-P(d, f"Collection “{COLLECTION}”", align=WD_ALIGN_PARAGRAPH.LEFT, after=12)
-p = P(d, "", align=WD_ALIGN_PARAGRAPH.LEFT, after=12)
-runs(p, "Subject: ", bold=True); runs(p, "Submission of an original research article, “" + TITLE + "”")
+for m in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
+    setattr(d.sections[0], m, Cm(2.54))
+J = WD_ALIGN_PARAGRAPH.JUSTIFY
+P(d, f"Covering Letter for Discover Geoscience (Springer Nature), Collection “{COLLECTION}”, Original Research "
+  "Manuscript Submission", bold=True, after=10)
+P(d, "To", after=4)
+P(d, "The Editor-in-Chief and Guest Editors", after=4)
+P(d, f"Discover Geoscience, Springer Nature — Collection “{COLLECTION}”", after=8)
+P(d, "[Sub: Submission of Original Research Manuscript for the Collection “Remote Sensing of Urban Eco-Environment "
+  "for SDG 11”; Dated 15/12/2026]", align=WD_ALIGN_PARAGRAPH.LEFT, after=8)
 P(d, "Dear Editors,")
-P(d, "On behalf of my co-authors, Janki Prasad and Bikash Das, I am pleased to submit the above manuscript as an "
-  f"Original Research article for consideration in the *Discover Geoscience* Collection “{COLLECTION}”, to which our "
-  "group was invited to contribute.")
-P(d, "City air quality is usually reported as one satellite-derived value per city, for example for SDG indicator "
-  "11.6.2, yet zoning, density rules, greening and traffic management act on neighbourhood types within the city. "
-  "Our study asks a simple but rarely tested question: how much of the intra-urban variation in satellite "
-  "air-quality fields is structured by urban form, described with the Local Climate Zone (LCZ) scheme? For Bhopal, "
-  "a fast-growing tier-2 city in central India with no previous LCZ–air-quality analysis, we combined the global "
-  "100 m LCZ map, a 10 m Sentinel-2 land-cover map, Sentinel-5P TROPOMI columns of NO_{2}, CO, SO_{2} and O_{3}, "
-  "satellite-derived surface PM_{2.5} and MODIS MAIAC aerosol optical depth on a common 100 m grid in Google Earth "
-  "Engine, and placed the results beside the city’s ground monitoring.")
-P(d, "The main findings are:", after=2)
-for b in ["LCZ class explains 39.5% of the cell-level variance of tropospheric NO_{2}, about 21% for SO_{2} and "
-          "PM_{2.5}, and 10.2% or less for CO, AOD and O_{3}, giving a ranked, transferable measure of how strongly "
-          "each pollutant carries an urban-form signal.",
-          "NO_{2} is 7.7% higher over built than over natural LCZs (standardised difference d = 1.02), with the "
-          "highest values in open mid-rise, compact low-rise and large low-rise zones.",
-          "PM_{2.5} varies by less than 2 µg m^{−3} between zones, but every zone exceeds the Indian annual standard "
-          "and the WHO guideline, which points to airshed-wide rather than zone-specific action.",
-          "The global LCZ map and the independent 10 m land-cover map share 86.3% of their harmonised composition; "
-          "we report this as a compositional consistency check, not as accuracy."]:
-    q = P(d, "•\t" + b, after=2); q.paragraph_format.left_indent = Cm(0.8); q.paragraph_format.first_line_indent = Cm(-0.5)
-P(d, "", after=2)
-P(d, "The work fits the Collection directly: it applies multi-source Earth observation to the urban "
-  "eco-environment, links satellite products to SDG 11 reporting and planning, and uses only open data and Earth "
-  "Engine processing, so the workflow can be repeated for any city covered by the global LCZ map. The derived "
-  "statistics are supplied as Online Resource 1, and the supplementary tables and processing scripts as Online "
-  "Resource 2.")
-P(d, "We confirm that this manuscript is original, has not been published previously, and is not under "
-  "consideration for publication elsewhere. All authors have read and approved the submitted version and agree to "
-  "its submission to *Discover Geoscience*. The study received no funding, involved no human participants or "
-  "animals, and the authors declare no competing interests. The use of an AI assistant for drafting and editing "
-  "support is disclosed in the Declarations; the authors carried out the analysis and verified all content.")
-P(d, f"The manuscript contains about {round(body_words, -2):,} words in the main text, {n_fig} figures, {n_tab} "
-  f"tables, {n_eq} equations and {n_ref} references. Thank you for considering our submission. I look forward to "
-  "hearing from you.")
-P(d, "Yours sincerely,", before=6, after=30)
-P(d, "Mukul Maravi", align=WD_ALIGN_PARAGRAPH.LEFT, after=0)
-P(d, "Corresponding author, on behalf of all authors", align=WD_ALIGN_PARAGRAPH.LEFT, after=0)
-P(d, "ORCID: 0009-0004-4960-9666", align=WD_ALIGN_PARAGRAPH.LEFT, after=0)
+P(d, "We are pleased to submit our manuscript entitled “" + TITLE + "” for consideration as an Original Research "
+  f"article in the *Discover Geoscience* Collection “{COLLECTION}”, in response to the invitation extended to our "
+  "group to contribute to this Collection.")
+P(d, "This study examines how far urban form, described by the Local Climate Zone (LCZ) scheme, structures "
+  "satellite-derived air quality within Bhopal, a Tier-II city in central India. The global 100 m LCZ map (13 LCZ "
+  "classes over 411.5 km²) was combined with a 10 m Esri Sentinel-2 land-cover map, Sentinel-5P TROPOMI columns of "
+  "NO_{2}, CO, SO_{2} and O_{3}, satellite-derived surface PM_{2.5} and MODIS MAIAC aerosol optical depth, all "
+  "harmonised on a common 100 m grid in Google Earth Engine, and placed beside monitoring data from six Madhya "
+  "Pradesh Pollution Control Board stations. LCZ class explained 39.5% of the cell-level variance of tropospheric "
+  "NO_{2}, about 21% for SO_{2} and PM_{2.5}, and 10.2% or less for CO, AOD and O_{3}; NO_{2} was 7.7% higher over "
+  "built than over natural LCZs (standardised difference d = 1.02). PM_{2.5} varied by less than 2 µg m^{−3} "
+  "between zones, yet every zone exceeded the Indian annual standard and the WHO guideline.")
+P(d, "The analysis was designed to report only what the data support. The LCZ map and the independent land-cover "
+  "map share 86.3% of their harmonised composition, which is reported as a compositional consistency check rather "
+  "than accuracy; the explanatory power of LCZ class is given as descriptive effect sizes (η² and d) because "
+  "neighbouring 100 m cells are spatially autocorrelated; and the ground data, covering two months at six stations "
+  "without coordinates, are used as seasonal context rather than as validation. The limitations that could not be "
+  "resolved with the available data, namely the absence of a local LCZ accuracy assessment, the single year of "
+  "TROPOMI data and the lack of georeferenced continuous monitoring, are explicitly disclosed as priority future "
+  "work rather than presented as completed.")
+P(d, "We believe this study is well suited to the Collection because it applies multi-source Earth observation to "
+  "the urban eco-environment and links satellite air-quality products to SDG 11 reporting and intra-urban "
+  "planning. Its central result, that urban form structures NO_{2} within the city whereas PM_{2.5} calls for "
+  "airshed-wide action, gives planners a practical basis for targeting measures. The workflow uses only open data "
+  "and Earth Engine processing; the derived statistics (Online Resource 1) and the supplementary tables and "
+  "processing scripts (Online Resource 2) are provided, so the analysis can be reproduced for any city covered by "
+  "the global LCZ map.")
+P(d, "We confirm that the manuscript is original, has not been published previously, and is not under "
+  "consideration elsewhere. All authors have reviewed and approved this submission. Conflict of Interest: The "
+  "authors declare no conflicts of interest. Funding: This research received no external funding. The use of an AI "
+  "assistant for drafting and editing support is disclosed in the Declarations.")
+P(d, "Thank you very much for your time and consideration.")
+P(d, "Sincerely,", after=14)
+P(d, "Corresponding author", bold=True, after=0)
+for line in ["Mukul Maravi", "Department of Geography, Faculty of Earth Science",
+             "Indira Gandhi National Tribal University, Amarkantak, Madhya Pradesh, India, 484887",
+             f"Email: {EMAIL}", "ORCID ID: https://orcid.org/0009-0004-4960-9666"]:
+    P(d, line, align=J, after=0)
 d.core_properties.title = "Cover letter"
 d.save(MS / "Cover_Letter_DiscoverGeoscience.docx")
 
@@ -216,7 +215,7 @@ table(d, "Author details", ["Author", "ORCID", "Role"],
       [5.0, 5.0, 5.0], size=10.5)
 H(d, "Corresponding author")
 P(d, "Mukul Maravi, Department of Geography, Faculty of Earth Science, Indira Gandhi National Tribal University, "
-  f"Amarkantak, Madhya Pradesh, India. E-mail: {EMAIL}", align=WD_ALIGN_PARAGRAPH.LEFT)
+  f"Amarkantak, Madhya Pradesh, India, 484887. E-mail: {EMAIL}", align=WD_ALIGN_PARAGRAPH.LEFT)
 H(d, "Manuscript information")
 table(d, "", ["Item", "Count"],
       [["Abstract", f"{abs_words} words"], ["Main text (Introduction to Conclusions, excluding captions)",
