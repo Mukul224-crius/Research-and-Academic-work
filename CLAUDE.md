@@ -94,3 +94,16 @@ reports area/validation-style metrics:
 - Assert all of the above in the build script before delivery.
 - (The small collapse triangle Word shows beside headings is Word's own UI and
   is not stored in the file.)
+
+## 5. User's formatting preferences (ASEC2026 GWPZ paper onward)
+
+- Times New Roman 12 pt for all manuscript text (template side box and page
+  header/footer keep the template's size).
+- No bold or italic anywhere except the paper title (headings, labels,
+  variables, reference journal names and equations all upright/regular).
+- Remove `w:outlineLvl` from heading styles so Word shows no collapse
+  triangles beside headings.
+- Objectives go inside the Introduction as prose, not as a separate list.
+- Keep proceedings papers within the page limit (15 pages for ASEC): no
+  dashboards or tables that repeat a figure/table, no Abbreviations section,
+  only references that are actually needed.
