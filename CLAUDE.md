@@ -81,3 +81,16 @@ reports area/validation-style metrics:
   explicitly said to reuse as-is.
 - Never fabricate statistics, citations, or DOIs. Flag discrepancies in the
   source data explicitly rather than silently resolving them.
+
+## 4. Final deliverables must be clean (user's standing instruction)
+
+- Final manuscripts must contain **no** yellow highlights, `[AUTHOR: …]` notes,
+  placeholder boxes, comments, tracked changes, bookmarks or any other
+  review/drafting marks. Resolve every open item with the user first (ask one
+  question at a time), then build the clean file. Draft-stage highlights are
+  allowed only in files explicitly labelled DRAFT.
+- Scrub document metadata: author = the paper's authors; lastModifiedBy,
+  comments, keywords blank; no tool/converter name in `docProps/app.xml`.
+- Assert all of the above in the build script before delivery.
+- (The small collapse triangle Word shows beside headings is Word's own UI and
+  is not stored in the file.)

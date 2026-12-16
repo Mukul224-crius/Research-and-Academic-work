@@ -62,6 +62,11 @@ cls_names = [r[0] for r in gwpz]
 px = np.array([r[2] for r in gwpz], float)
 area_km2 = px * 900 / 1e6            # 30 m x 30 m cells (Value / Area(m2) table: 1 px = 900 m2)
 pct = px / px.sum() * 100
+# round to 2 decimals so the five shares sum to exactly 100.00 (largest-remainder; as in the paper's Table 6)
+_r = np.round(pct, 2); _k = int(round((100 - _r.sum()) * 100))
+for _i in np.argsort(-(pct - _r) * np.sign(_k or 1))[:abs(_k)]:
+    _r[_i] += 0.01 * np.sign(_k)
+pct = _r
 zero_px = next(r for r in block("Value") if r[0] == 0)[1]
 
 thk = [r for r in block("Thickness Class") if isinstance(r[0], int)]

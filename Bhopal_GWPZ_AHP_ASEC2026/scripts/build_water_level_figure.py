@@ -18,6 +18,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 csv = pd.read_csv(ROOT / "data" / "Bhopal_2022_Water_Level_layer.csv")
+# Chichli November 2022 (6.12 m) excluded by the authors: identical to the Berasia value in the November sheet
+csv = csv[~(csv.Station.str.contains("Chichli") & csv.Period.str.startswith("Nov"))]
 jan = pd.read_excel(ROOT / "data" / "Bhopal_groundwater_data_final.xlsx", sheet_name="January")
 
 
@@ -89,7 +91,7 @@ ax.tick_params(length=0)
 ax.text(0.0, 1.04, "Observed depth to groundwater at the 15 monitoring locations inside Bhopal city, 2022",
         transform=ax.transAxes, fontsize=13, weight="semibold")
 fig.text(0.01, 0.015, "Grey lines join the same location across periods (7 wells observed in January and pre-monsoon; "
-         "2 also in November). Points jittered horizontally only.\nSource: authors’ 2022 water-level layer and "
+         "1 also in November). Points jittered horizontally only.\nSource: authors’ 2022 water-level layer and "
          "January sheet of the groundwater workbook; January values matched to the locations by coordinates.",
          fontsize=9, color=INK2)
 fig.subplots_adjust(left=0.09, right=0.98, top=0.88, bottom=0.17)
