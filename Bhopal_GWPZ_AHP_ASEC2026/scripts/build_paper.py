@@ -751,6 +751,10 @@ back("Data Availability Statement:", "The source data are publicly available fro
      "available from the corresponding author on reasonable request.")
 back("Acknowledgements:", "The authors thank the Department of Geography, Indira Gandhi National Tribal University, "
      "Amarkantak, for facilities, and acknowledge India-WRIS, CGWB and NRSC–ISRO for open data access.")
+add(P("MDPI62backmatter", "Declaration of LLM use: Large language model tools (OpenAI and Anthropic) were used during "
+      "this study for coding guidance, data-processing support and troubleshooting, and to assist with drafting and "
+      "language editing of the manuscript. The authors reviewed and revised all content; all interpretations and "
+      "conclusions are the authors’ own, and the authors take full responsibility for the manuscript."))
 back("Conflicts of Interest:", "The authors declare no conflicts of interest.")
 
 h1("Abbreviations")
