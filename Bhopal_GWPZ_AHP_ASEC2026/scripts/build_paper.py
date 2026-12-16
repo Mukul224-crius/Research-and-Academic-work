@@ -684,7 +684,7 @@ for st in styles_el.iter(QN("style")):
     for t in ("sz", "szCs"):
         e = rpr.find(QN(t))
         if e is not None:
-            e.set(QN("val"), "24")
+            e.set(QN("val"), "36" if sid == "MDPI12title" else "24")  # title 18 pt, as in the template
 dd = styles_el.find(QN("docDefaults") + "/" + QN("rPrDefault") + "/" + QN("rPr"))
 rf = dd.find(QN("rFonts"))
 for a in ("ascii", "hAnsi", "cs"):
@@ -707,7 +707,7 @@ for p_el in body.iter(QN("p")):
         for t in ("sz", "szCs"):
             for e in rpr.findall(QN(t)):
                 if not in_box:
-                    e.set(QN("val"), "24")
+                    e.set(QN("val"), "36" if is_title else "24")
         rf = rpr.find(QN("rFonts"))
         if rf is not None and rf.get(QN("ascii")) not in ("Cambria Math", "Consolas"):
             for a in ("ascii", "hAnsi", "cs"):

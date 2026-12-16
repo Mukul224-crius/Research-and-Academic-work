@@ -92,13 +92,14 @@ reports area/validation-style metrics:
 - Scrub document metadata: author = the paper's authors; lastModifiedBy,
   comments, keywords blank; no tool/converter name in `docProps/app.xml`.
 - Assert all of the above in the build script before delivery.
-- (The small collapse triangle Word shows beside headings is Word's own UI and
-  is not stored in the file.)
+- Word's collapse triangle beside headings comes from the heading styles'
+  outline level; remove `w:outlineLvl` (see section 5).
 
 ## 5. User's formatting preferences (ASEC2026 GWPZ paper onward)
 
-- Times New Roman 12 pt for all manuscript text (template side box and page
-  header/footer keep the template's size).
+- Times New Roman 12 pt for all manuscript text; the title stays larger
+  (18 pt, bold). The template side box and page header/footer keep the
+  template's size.
 - No bold or italic anywhere except the paper title (headings, labels,
   variables, reference journal names and equations all upright/regular).
 - Remove `w:outlineLvl` from heading styles so Word shows no collapse
