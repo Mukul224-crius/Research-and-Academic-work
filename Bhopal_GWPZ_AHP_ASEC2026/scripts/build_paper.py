@@ -364,7 +364,7 @@ image_figure(ROOT / "figures" / "Fig_methodology_flowchart.png")
 caption("Methodological workflow adopted for the AHP–GIS delineation and evaluation of groundwater potential zones in "
         "Bhopal city. Surface data (Google Earth Engine) yield the four weighted criteria; India-WRIS aquifer type and "
         "thickness are reclassified as supporting layers but are not weighted in the overlay (grey); the "
-        "groundwater-level observations from Bhuvan–UWIS are used only for the independent evaluation.")
+        "groundwater-level observations from CGWB and Bhuvan–UWIS are used only for the independent evaluation.")
 C["fig_flow"] = FIG[0]
 
 h2("2.1. Study Area")
@@ -385,8 +385,9 @@ h2("2.2. Data Acquisition")
 txt("All inputs were obtained from authentic, publicly accessible government or open sources (Table 1). "
     "Hydrogeological information—aquifer type and aquifer thickness—was obtained from the Water Resources Information "
     "System of India (India-WRIS) {@wris}. Independent groundwater-level observations, expressed as depth to water in "
-    "metres below ground level (m bgl), were compiled from the Urban Water Information System (UWIS) of the Bhuvan "
-    "geoportal operated by NRSC–ISRO {@uwis} for January 2022, the 2022 pre-monsoon season (May) and November 2022. "
+    "metres below ground level (m bgl), were compiled from the groundwater monitoring data of the Central Ground Water "
+    "Board (CGWB) and the Urban Water Information System (UWIS) of the Bhuvan geoportal operated by NRSC–ISRO {@uwis} "
+    "for January 2022, the 2022 pre-monsoon season (May) and November 2022. "
     "The Shuttle Radar Topography Mission (SRTM) DEM {@farr} at 1 arc-second (GEE collection USGS/SRTMGL1_003) and "
     "the Climate Hazards Group InfraRed Precipitation with Station data (CHIRPS) {@funk} daily rainfall (GEE collection "
     "UCSB-CHG/CHIRPS/DAILY) were accessed and exported through Google Earth Engine {@gee}; the daily CHIRPS values "
@@ -399,7 +400,7 @@ table("Datasets, sources and derived thematic layers.",
        ["Rainfall", "CHIRPS daily {@funk} via Google Earth Engine {@gee}; 2022 annual total", "Raster; 0.05° (≈5.5 km)", "Annual rainfall (2022)"],
        ["Aquifer type", "India-WRIS {@wris}", "Vector; analysed on ≈1.02 km cells", "Aquifer class (supporting)"],
        ["Aquifer thickness", "India-WRIS {@wris}", "Vector; analysed on ≈1.02 km cells", "Thickness class (supporting)"],
-       ["Groundwater level", "Bhuvan UWIS, NRSC–ISRO {@uwis}", "Point observations (m bgl)", "Independent evaluation data"],
+       ["Groundwater level", "CGWB monitoring data; Bhuvan UWIS, NRSC–ISRO {@uwis}", "Point observations (m bgl)", "Independent evaluation data"],
        ["Study-area boundary", "Digitised by the authors in QGIS", "Vector polygon", "Clip mask"]],
       widths=[1750, 2350, 1900, 1857])
 C["tab_data"] = TBL[0]
@@ -554,7 +555,7 @@ table("Groundwater-level observations (depth to water, m bgl) at the 15 monitori
         r["PreMonsoon_2022"] or "—", r["Nov_2022"] or "—"] for r in _wl],
       widths=[620, 1330, 1150, 1150, 1000, 1377, 1230],
       footer="L08 has two January readings in the source sheet. Missing values (—) indicate no observation in that "
-             "period; the Chichli (L14) November value was excluded (see text). Source: Bhuvan UWIS, NRSC–ISRO.")
+             "period; the Chichli (L14) November value was excluded (see text). Sources: CGWB groundwater monitoring data (2022); Bhuvan UWIS, NRSC–ISRO.")
 C["tab_wl"] = TBL[0]
 image_figure(ROOT / "figures" / "Fig_water_levels_2022_by_period.png")
 caption("Observed depth to groundwater at the 15 monitoring locations in January, pre-monsoon (May) and November 2022. "
@@ -745,11 +746,11 @@ back("Author Contributions:", "Conceptualisation, M.M.; methodology, M.M.; softw
 back("Funding:", "This research received no external funding.")
 back("Institutional Review Board Statement:", "Not applicable.")
 back("Informed Consent Statement:", "Not applicable.")
-back("Data Availability Statement:", "The source data are publicly available from India-WRIS, the Bhuvan UWIS "
+back("Data Availability Statement:", "The source data are publicly available from India-WRIS, CGWB, the Bhuvan UWIS "
      "geoportal and Google Earth Engine (see References). The derived rasters and the well-level evaluation table are "
      "available from the corresponding author on reasonable request.")
 back("Acknowledgements:", "The authors thank the Department of Geography, Indira Gandhi National Tribal University, "
-     "Amarkantak, for facilities, and acknowledge India-WRIS and NRSC–ISRO for open data access.")
+     "Amarkantak, for facilities, and acknowledge India-WRIS, CGWB and NRSC–ISRO for open data access.")
 back("Conflicts of Interest:", "The authors declare no conflicts of interest.")
 
 h1("Abbreviations")
@@ -847,7 +848,7 @@ set_runs(absp[3], run_xml("Abstract: ", b=True) + runs(
     "weighted by AHP (0.49, 0.25, 0.13 and 0.13) and integrated by raster calculation; aquifer type and thickness from "
     "India-WRIS were reclassified as supporting layers. Of the 408.25 km² valid area, "
     "31.38% is classed as very high, 27.05% as high, 25.67% as moderate, 14.04% as low and 1.86% as very low potential. "
-    "Evaluation against independent groundwater levels from Bhuvan-UWIS (NRSC–ISRO; 24 observations at 15 locations, "
+    "Evaluation against independent groundwater levels from CGWB and Bhuvan-UWIS (NRSC–ISRO; 24 observations at 15 locations, "
     "2022) showed a weak negative association between potential class and depth to water (Spearman ρ = −0.368, "
     "p = 0.077; R² = 0.068; RMSE = 1.65 m), with the shallowest mean depth in the very high zone (1.90 m bgl, against "
     "2.81 m bgl in the very low zone); the direction is consistent with the zonation, although it is not significant at "
