@@ -1,6 +1,6 @@
 """Build the ASEC2026 (MDPI Applied Sciences template) full paper for the Bhopal AHP-GIS GWPZ study.
 
-Approach: open the real MDPI applsci template (converted .dot -> .docx with LibreOffice, kept in
+Approach: open the real MDPI Engineering Proceedings template (converted .dot -> .docx with LibreOffice, kept in
 template/), keep its front matter, floating history box, headers/footers/logo, styles and the
 reference numbering definition, delete the sample body, and append our content using the template's
 own MDPI_* paragraph styles. Equations are native OMML (editable Word equations) laid out in the
@@ -19,8 +19,8 @@ from docx.shared import Emu
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-TEMPLATE = ROOT / "template" / "applsci-template.docx"
-OUT = ROOT / "Bhopal_GWPZ_AHP_ASEC2026_FullPaper_FINAL.docx"
+TEMPLATE = ROOT / "template" / "engproc-template.docx"   # MDPI Engineering Proceedings template
+OUT = ROOT / "Bhopal_GWPZ_AHP_ASEC2026_EngProc_FINAL.docx"
 DASH = ROOT / "figures" / "Fig_UWPZ_analytical_dashboard.png"
 MAP_TERRAIN = ROOT / "figures" / "maps" / "Fig_terrain_contour_stations_hillshade.png"
 MAP_SURFACE_GWPZ = ROOT / "figures" / "maps" / "Fig_reclassified_surface_layers_and_GWPZ.png"
@@ -421,6 +421,27 @@ txt_noind("where y~k~ and ŷ~k~ are the observed and fitted depths and N is the 
           "high and very high zones were also compared with the other zones by a one-sided Mann–Whitney U test, and ρ "
           "was recomputed on location means. With a single, non-random set of wells, this is a consistency check of the "
           "zonation, not an accuracy assessment.")
+import csv as _csv
+_wl = list(_csv.DictReader(open(ROOT / "data" / "derived_water_levels_15_locations_2022.csv")))
+txt(f"The observations by location and period are listed in Table {TBL[0] + 1} and plotted in Figure {FIG[0] + 1}. Mean "
+    "depth to water was 3.54 m bgl in January (range 1.00–7.90 m; n = 16), 3.56 m bgl in the pre-monsoon season "
+    "(1.51–5.11 m; n = 7) and 3.28 m bgl in November (n = 1). At all seven wells observed in both January and the "
+    "pre-monsoon season, the water table was deeper before the monsoon, by 0.31–2.51 m (mean 1.31 m), consistent with "
+    "dry-season abstraction and the absence of recharge between January and May.")
+table("Groundwater-level observations (depth to water, m bgl) at the 15 monitoring locations inside Bhopal city, 2022.",
+      ["ID", "Station", "Lat. (°N)", "Long. (°E)", "Jan. 2022", "Pre-monsoon 2022", "Nov. 2022"],
+      [[r["Loc"], r["Station"], r["Latitude"], r["Longitude"], r["Jan_2022"] or "—",
+        r["PreMonsoon_2022"] or "—", r["Nov_2022"] or "—"] for r in _wl],
+      widths=[620, 1330, 1150, 1150, 1000, 1377, 1230],
+      footer="L08 has two January readings in the source sheet. Missing values (—) indicate no observation in that "
+             "period; the Chichli (L14) November value was excluded. Sources: CGWB groundwater monitoring data (2022); "
+             "Bhuvan UWIS, NRSC–ISRO.")
+C["tab_wl"] = TBL[0]
+image_figure(ROOT / "figures" / "Fig_water_levels_2022_by_period.png")
+caption("Observed depth to groundwater at the 15 monitoring locations in January, pre-monsoon (May) and November 2022. "
+        "Dots are individual observations (jittered horizontally only), black bars are period means, and grey lines join "
+        "the same location across periods. The depth axis increases downward.")
+C["fig_wl"] = FIG[0]
 
 # ---------------- 3. Results
 h1("3. Results")
@@ -442,7 +463,7 @@ txt(f"High and very high potential together cover 58.43% (238.52 km^2^) of the c
     "drainage corridors, most extensively in the north, east and south-east. The low zone dominates the west, where "
     "rainfall scores lowest, and the central ridge-and-scarp belt, along which very-low cells form narrow strips. This "
     "corridor-following pattern reflects the weighting, in which distance to drainage carries almost half of the total "
-    "weight.")
+    f"weight. Figure {FIG[0] + 2} brings together the area, supporting-layer and weighting statistics of the assessment.")
 image_figure(MAP_SURFACE_GWPZ)
 caption("Left: reclassified criteria—elevation (DEM), distance to drainage, rainfall and slope (red = very low, dark green "
         "= very high). Right: final groundwater potential zones of Bhopal city.")
@@ -457,21 +478,33 @@ table("Area of the groundwater potential zones (30 m cells; background excluded)
        ["Total", "453,611", "408.25", "100.00"]],
       widths=[2157, 1900, 1900, 1900])
 C["tab_gwpz"] = TBL[0]
+image_figure(DASH)
+caption("Analytical dashboard of the groundwater-potential assessment, generated from the authors’ QGIS raster "
+        "statistics: headline indicators (valid area; shares of high + very high and low + very low potential; share of "
+        "aquifer-type classes 4–5); (a) area of each groundwater-potential class; (b) class distribution of the "
+        "reclassified aquifer-type and aquifer-thickness layers (supporting layers); (c) final AHP weights of the four "
+        "criteria used in the weighted overlay; (d) mean ± 1 standard deviation of the reclassified class codes of each "
+        "layer (supporting layers in grey) and of the GWPZ output.")
+C["fig_dash"] = FIG[0]
 
 h2("3.3. Comparison with Observed Groundwater Levels")
 txt(f"Depth to water decreases weakly with GWPZ class (Table {TBL[0] + 1}; Figure {FIG[0] + 1}). The very high zone has "
     "the shallowest mean depth (1.90 m bgl), but the intermediate classes do not form a monotonic sequence, and the "
     "deepest reading (7.90 m) lies in the high zone. The negative association is not significant at the 0.05 level and "
     "weakens further when repeat observations are averaged per location.")
-table("Comparison of GWPZ classes with observed depth to groundwater (N = 24 observations at 15 locations).",
-      ["Statistic", "Value"],
-      [["Spearman’s ρ (p)", "−0.368 (0.077)"],
-       ["Pearson’s r (p)", "−0.261 (0.218)"],
-       ["Spearman’s ρ, location means (p)", "−0.268 (0.334)"],
-       ["R^2^ / RMSE / MAE", "0.068 / 1.65 m / 1.31 m"],
-       ["Mean depth: very high / very low zone", "1.90 m (n = 5) / 2.81 m (n = 2)"],
-       ["Mean depth: zones 4–5 / zones 1–3", "3.13 m (n = 10) / 3.82 m (n = 14); p = 0.089"]],
-      widths=[3957, 3900])
+table("Statistical evaluation of the GWPZ classes against observed depth to groundwater.",
+      ["Metric", "Value", "Interpretation"],
+      [["Observations / locations", "24 / 15", "Jan. (16), pre-monsoon (7) and Nov. (1) 2022"],
+       ["Pearson’s r (p-value)", "−0.261 (0.218)", "Weak negative linear association"],
+       ["Spearman’s ρ (p-value)", "−0.368 (0.077)", "Weak negative monotonic association; not significant at 0.05"],
+       ["Spearman’s ρ, location means (p-value)", "−0.268 (0.334)", "15 locations; repeat visits averaged"],
+       ["R^2^ (linear regression)", "0.068", "≈7% of variance explained"],
+       ["RMSE / MAE", "1.65 m / 1.31 m", "Typical / mean absolute prediction error"],
+       ["Mean depth, very high zone", "1.90 m bgl (n = 5)", "Shallowest class mean"],
+       ["Mean depth, very low zone", "2.81 m bgl (n = 2)", "Small sample"],
+       ["Mean depth, zones 4–5 vs. 1–3", "3.13 vs. 3.82 m bgl", "Mann–Whitney U, one-sided p = 0.089"]],
+      widths=[2700, 1700, 3457],
+      footer="GWPZ class at each well extracted with the QGIS Sample Raster Values tool.")
 C["tab_val"] = TBL[0]
 image_figure(VALFIG)
 caption("Observed depth to groundwater against GWPZ class at the monitoring wells, coloured by period; bars mark class "
@@ -530,6 +563,23 @@ add(P("MDPI62backmatter", "Declaration of LLM use: Large language model tools (O
       "conclusions are the authors’ own, and the authors take full responsibility for the manuscript."))
 back("Conflicts of Interest:", "The authors declare no conflicts of interest.")
 
+h1("Abbreviations")
+txt_noind("The following abbreviations are used in this manuscript:")
+abbr = [("AHP", "Analytical Hierarchy Process"), ("CGWB", "Central Ground Water Board"),
+        ("CHIRPS", "Climate Hazards Group InfraRed Precipitation with Station data"),
+        ("CI / CR", "Consistency index / consistency ratio"), ("DEM", "Digital Elevation Model"),
+        ("GIS", "Geographic Information System"), ("GEE", "Google Earth Engine"), ("GWP", "Groundwater potential index"),
+        ("GWPZ", "Groundwater potential zone"), ("m bgl", "Metres below ground level"), ("MAE", "Mean absolute error"),
+        ("MCDA", "Multi-criteria decision analysis"), ("NRSC", "National Remote Sensing Centre"),
+        ("RMSE", "Root-mean-square error"), ("SRTM", "Shuttle Radar Topography Mission"),
+        ("UWIS", "Urban Water (Body) Information System"), ("WRIS", "Water Resources Information System")]
+rows_xml = "".join(
+    f'<w:tr><w:tc><w:tcPr><w:tcW w:w="1500" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:pStyle w:val="MDPI42tablebody"/><w:jc w:val="left"/></w:pPr>{run_xml(a)}</w:p></w:tc>'
+    f'<w:tc><w:tcPr><w:tcW w:w="{TEXT_COL - 1500}" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:pStyle w:val="MDPI42tablebody"/><w:jc w:val="left"/></w:pPr>{run_xml(b)}</w:p></w:tc></w:tr>'
+    for a, b in abbr)
+add(f'<w:tbl {W}><w:tblPr><w:tblW w:w="{TEXT_COL}" w:type="dxa"/><w:tblInd w:w="2608" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr>'
+    f'<w:tblGrid><w:gridCol w:w="1500"/><w:gridCol w:w="{TEXT_COL - 1500}"/></w:tblGrid>{rows_xml}</w:tbl>')
+
 h1("References")
 REF_PLACE = len(BODY)
 
@@ -582,10 +632,7 @@ set_runs(by_style["MDPI12title"][0], run_xml(
     run_xml("†", sup=True))
 set_runs(by_style["MDPI13authornames"][0],
          run_xml("Mukul Maravi ") + run_xml("*", sup=True) + run_xml(", Janki Prasad and Bikash Das"))
-hist = by_style["MDPI14history"]
-set_runs(hist[0], run_xml("Academic Editor: Firstname Lastname"))
-for el, lab in zip(hist[1:], ["Received: date", "Revised: date", "Accepted: date", "Published: date"]):
-    set_runs(el, run_xml(lab))
+# Eng. Proc. side box (a floating table): Academic Editor / Published / Citation / Copyright kept as in the template
 set_runs(by_style["MDPI72copyright"][0], run_xml("Copyright: ", b=True) + run_xml(
     "© 2026 by the authors. Submitted for possible open access publication under the terms and conditions of the "
     "Creative Commons Attribution (CC BY) license (https://creativecommons.org/licenses/by/4.0/)."))
@@ -593,18 +640,18 @@ aff = by_style["MDPI16affiliation"]
 set_runs(aff[0], run_xml("Department of Geography, Faculty of Earth Science, Indira Gandhi National Tribal University, "
                          "Amarkantak 484887, Madhya Pradesh, India; janki.prasad@igntu.ac.in (J.P.); ") +
          run_xml("research.bikash.das@igntu.ac.in") + run_xml(" (B.D.)"))
+# Eng. Proc. template: [0] affiliation 1, [1] affiliation 2 (not needed), [2] correspondence, [3] presented-at note
+aff[1].getparent().remove(aff[1])
+aff = [aff[0], aff[2], aff[3]]
 set_runs(aff[1], run_xml("*", b=True) + "<w:r><w:tab/></w:r>" +
          run_xml("Correspondence: research.mukul.maravi@igntu.ac.in"))
-set_runs(aff[2], run_xml("†", b=True) + "<w:r><w:tab/></w:r>" +
+set_runs(aff[2], run_xml("†", sup=True) + "<w:r><w:tab/></w:r>" +
          run_xml("Presented at the 7th International Electronic Conference on Applied Sciences (ASEC2026), ") +
          run_xml("14–16 December 2026; Available online: https://sciforum.net/event/ASEC2026."))
 # affiliation 1 has a superscript "1" run in the template; we removed numbering (single affiliation)
 
-absp = by_style["MDPI17abstract"]
-# template: [0] Featured Application heading, [1] FA text, [2] Abstract heading, [3] abstract text
-for el in absp[:2]:
-    body.remove(el)
-set_runs(absp[3], run_xml("Abstract: ", b=True) + runs(
+absp = by_style["MDPI17abstract"]   # Eng. Proc. template: a single abstract paragraph
+set_runs(absp[0], run_xml("Abstract: ", b=True) + runs(
     "Groundwater is central to urban water security, yet its spatial potential in fast-growing Indian cities is rarely "
     "mapped and tested against field observations. This study delineates groundwater potential zones (GWPZs) for Bhopal "
     "city, central India, with an Analytical Hierarchy Process (AHP)–GIS framework. Distance to drainage, slope, "
@@ -618,7 +665,6 @@ set_runs(absp[3], run_xml("Abstract: ", b=True) + runs(
     "2.81 m bgl in the very low zone); the direction is consistent with the zonation, although it is not significant at "
     "the 0.05 level. The framework offers an open, reproducible basis for recharge prioritisation and sustainable urban "
     "groundwater planning."))
-body.remove(absp[2])
 set_runs(by_style["MDPI18keywords"][0], run_xml("Keywords: ", b=True) + run_xml(
     "groundwater potential zones; analytical hierarchy process; GIS; multi-criteria decision analysis; aquifer "
     "thickness; India-WRIS; urban hydrogeology; Bhopal"))
@@ -712,6 +758,8 @@ for p_el in body.iter(QN("p")):
         if rf is not None and rf.get(QN("ascii")) not in ("Cambria Math", "Consolas"):
             for a in ("ascii", "hAnsi", "cs"):
                 rf.set(QN(a), "Times New Roman")
+for bm in list(body.iter(QN("bookmarkStart"))) + list(body.iter(QN("bookmarkEnd"))):
+    bm.getparent().remove(bm)
 for ol in list(body.iter(QN("outlineLvl"))):
     ol.getparent().remove(ol)
 
@@ -732,7 +780,7 @@ import zipfile
 # neutral extended properties: no conversion-tool name or stale page/word counts
 APP = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/'
        'officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/'
-       'docPropsVTypes"><Template>applsci-template.dot</Template></Properties>')
+       'docPropsVTypes"><Template>engproc-template.dot</Template></Properties>')
 tmp = OUT.with_suffix(".tmp")
 with zipfile.ZipFile(OUT) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
     for it in zin.infolist():
