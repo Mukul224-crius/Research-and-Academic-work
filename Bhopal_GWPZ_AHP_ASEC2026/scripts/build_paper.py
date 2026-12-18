@@ -502,7 +502,7 @@ table("Statistical evaluation of the GWPZ classes against observed depth to grou
        ["RMSE / MAE", "1.65 m / 1.31 m", "Typical / mean absolute prediction error"],
        ["Mean depth, very high zone", "1.90 m bgl (n = 5)", "Shallowest class mean"],
        ["Mean depth, very low zone", "2.81 m bgl (n = 2)", "Small sample"],
-       ["Mean depth, zones 4–5 vs. 1–3", "3.13 vs. 3.82 m bgl", "Mann–Whitney U, one-sided p = 0.089"]],
+       ["Mean depth, zones 4–5 vs. 1–3", "3.14 vs. 3.82 m bgl", "Mann–Whitney U, one-sided p = 0.089"]],
       widths=[2700, 1700, 3457],
       footer="GWPZ class at each well extracted with the QGIS Sample Raster Values tool.")
 C["tab_val"] = TBL[0]
